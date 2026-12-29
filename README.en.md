@@ -9,11 +9,11 @@ A private writing app built on Cloudflare Workers + D1. Write in your browser, m
 ## Features
 
 - **Bookshelf**: Manage covers, titles, authors, and descriptions in card or list view.
-- **Chapter editor**: Autosave, draft status, focus mode, and resizable editor columns.
+- **Chapter editor**: Three-panel desktop proofing, mobile editing, autosave, chapter status, and revision history.
 - **Revision history**: Save chapter snapshots, compare versions, and restore earlier drafts.
 - **Book preview**: Two-page proofs and draggable page turns on desktop; single-page reading on phones.
 - **Private library**: One configured account, with manuscripts stored in Cloudflare D1.
-- **Preferences**: Chinese and English interfaces, with light and dark themes.
+- **Preferences**: Chinese and English interfaces; Material You tonal colors follow the system by default, with a manual light/dark override.
 
 ## Deployment
 
@@ -109,7 +109,7 @@ Terminal users can also set each value with `npx wrangler secret put VARIABLE_NA
 2. Open the book, add chapters, and start writing. Changes save automatically.
 3. Use the proof view to check layout and page turns, and revision history to compare or restore drafts.
 
-The editor targets desktop use; phones support reading. On other devices, reopen or refresh the library to load cloud manuscripts.
+The editor adapts to phone screens. On other devices, reopen or refresh the library to load cloud manuscripts.
 
 ## Updates and backups
 
@@ -179,7 +179,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173`. This mode needs no login and stores manuscripts in the current browser. Existing local drafts keep their original storage keys.
+Open `http://localhost:5173`. This mode needs no login and stores manuscripts in the current browser.
 
 To test login and D1:
 
@@ -224,4 +224,4 @@ Browser tests use system Chrome by default; alternatively set `CHROME_PATH` or i
 | Save conflict / 409 | Download current drafts, then reload to check the cloud version |
 | Book size exceeded / 413 | Download a backup; each book including snapshots is limited to 1.5 MB |
 | Local manuscripts missing in the cloud | Local and cloud storage are separate; import is not available yet |
-| Manuscript language unchanged / no phone editing | Language switching translates only the interface; phones support reading, while editing uses a desktop browser |
+| Manuscript language unchanged | Language switching translates only the interface; manuscript text stays the same |

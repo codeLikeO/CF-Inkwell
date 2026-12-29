@@ -1,4 +1,5 @@
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { t, useI18n, type MessageKey } from "@/lib/i18n";
 import { cloudMode, cloudSnapshot, subscribeCloud } from "@/lib/cloud";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -33,17 +34,14 @@ import {
   History,
   Maximize2,
   Minimize2,
-  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
-  Sun,
   X,
 } from "lucide-react";
 
 interface EditorProps {
   dark: boolean;
-  onToggleDark: () => void;
 }
 
 const STATUS_META: Record<ChapterStatus, { label: string; dot: string }> = {
@@ -52,7 +50,7 @@ const STATUS_META: Record<ChapterStatus, { label: string; dot: string }> = {
   final: { label: "已定稿", dot: "bg-emerald-500/80" },
 };
 
-export const Editor = ({ dark, onToggleDark }: EditorProps) => {
+export const Editor = ({ dark }: EditorProps) => {
   const { locale } = useI18n();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -250,36 +248,98 @@ export const Editor = ({ dark, onToggleDark }: EditorProps) => {
     );
   }
 
+  const chapterWords = countChineseWords(content);
+  const readingMins = estimateReadingMinutes(chapterWords);
+
   if (isMobile) {
     return (
-      <div className="paper-grain flex min-h-screen flex-col items-center justify-center p-6 text-center">
-        <div className="max-w-sm space-y-4 rounded-2xl border border-border bg-card p-8 shadow-md">
-          <div className="flex justify-end"><LanguageSwitch /></div>
-          <h1 className="font-serif text-xl font-semibold">{t("桌面端写作体验更佳")}</h1>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            {t("editor.mobile", { title: book.title })}
-          </p>
-          <div className="flex flex-col gap-2 pt-2">
-            <Button onClick={() => navigate(`/read/${book.id}?chapter=${currentChapter.id}`)}>
-              <BookOpen className="h-4 w-4" />
-              {t("前往翻书阅读")}
+      <div className="flex min-h-[100dvh] flex-col bg-background text-foreground">
+        <header className="sticky top-0 z-30 rounded-b-[24px] bg-[var(--md-sys-color-surface-container-low)]">
+          <div className="flex min-h-14 items-center gap-2 px-3">
+            <Button variant="ghost" size="icon" onClick={() => navigate("/")} aria-label={t("返回书架")}>
+              <ArrowLeft aria-hidden="true" />
             </Button>
-            <Button variant="ghost" onClick={() => navigate("/")}>
-              {t("返回书架")}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs text-muted-foreground">{book.title}</p>
+              <label htmlFor="mobile-chapter" className="sr-only">{t("editor.chapterCount", { count: book.chapters.length })}</label>
+              <select
+                id="mobile-chapter"
+                value={currentChapter.id}
+                onChange={(event) => setSelectedChapterId(Number(event.target.value))}
+                className="min-h-8 max-w-full bg-transparent py-0 text-sm font-semibold text-foreground outline-none"
+              >
+                {book.chapters.map((chapter) => <option key={chapter.id} value={chapter.id}>{chapter.title}</option>)}
+              </select>
+            </div>
+            <ThemeToggle />
+            <LanguageSwitch />
+          </div>
+          <div className="flex items-center justify-between gap-2 px-3 py-1">
+            <div className="flex items-center gap-1">
+              <InsertMenu onInsert={insertSnippet} />
+              <Button variant="ghost" size="icon" onClick={() => setShowHistory(true)} aria-label={t("版本历史")} title={t("版本历史")}>
+                <History aria-hidden="true" />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={handleAddChapter} aria-label={t("新章")} title={t("新章")}>
+                <Plus aria-hidden="true" />
+              </Button>
+            </div>
+            <Button variant="outline" size="sm" onClick={() => navigate(`/read/${book.id}?chapter=${currentChapter.id}`)}>
+              <BookOpen aria-hidden="true" />
+              {t("翻书阅读")}
             </Button>
           </div>
-        </div>
+        </header>
+
+        <main className="flex-1 px-4 pb-4 pt-5 sm:px-6">
+          <div className="mx-auto flex min-h-full max-w-2xl flex-col">
+            <label htmlFor="mobile-chapter-title" className="mb-2 text-sm font-medium text-muted-foreground">{t("章节标题")}</label>
+            <input
+              id="mobile-chapter-title"
+              type="text"
+              value={chapterTitle}
+              onChange={(event) => updateDraft({ title: event.target.value })}
+              placeholder={t("输入章节标题…")}
+              className="mb-4 h-12 rounded-xl border border-border bg-card px-4 font-serif text-lg font-semibold text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20"
+            />
+            <label htmlFor="mobile-chapter-body" className="sr-only">{t("章节正文")}</label>
+            <textarea
+              id="mobile-chapter-body"
+              ref={textareaRef}
+              value={content}
+              onChange={(event) => updateDraft({ content: event.target.value })}
+              placeholder={t("在此落笔……段与段之间空一行（双回车），右侧成书排版将自动为你首行缩进并分页。")}
+              className="min-h-[62dvh] w-full flex-1 resize-y bg-transparent px-1 py-3 font-serif text-base leading-[1.9] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-0"
+            />
+          </div>
+        </main>
+
+        <footer className="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-[var(--md-sys-color-surface-container-low)] px-4 py-2.5 text-sm text-muted-foreground">
+          <span>{t("editor.chapterChars", { count: chapterWords.toLocaleString() })} · {t("editor.readingTime", { minutes: readingMins })}</span>
+          <span className="inline-flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300" role="status">
+            <Check aria-hidden="true" className="h-4 w-4" />
+            {cloudMode ? (cloudSave.state === "saved" ? t("已保存到云端") : cloudSave.state === "saving" ? t("正在保存到云端…") : t("云端保存失败")) : t("已自动存档")}
+          </span>
+        </footer>
+
+        {showHistory && (
+          <HistoryPanel
+            chapterTitle={chapterTitle}
+            currentContent={content}
+            revisions={currentChapter.revisions || []}
+            onRestore={handleRestoreSnapshot}
+            onCreateSnapshot={handleCreateSnapshot}
+            onClose={() => setShowHistory(false)}
+          />
+        )}
       </div>
     );
   }
 
-  const chapterWords = countChineseWords(content);
-  const readingMins = estimateReadingMinutes(chapterWords);
-
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-background">
+    <div className="flex h-[100dvh] flex-col overflow-hidden bg-background">
       {/* 单层极简沉浸工作台顶栏 */}
-      <header className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border/80 bg-card/85 px-4 backdrop-blur-md">
+      <header className="relative z-30 flex min-h-16 shrink-0 items-center justify-between gap-3 rounded-b-[24px] bg-[var(--md-sys-color-surface-container-low)] px-4">
         <div className="flex min-w-0 items-center gap-2.5">
           <Button
             variant="ghost"
@@ -296,7 +356,7 @@ export const Editor = ({ dark, onToggleDark }: EditorProps) => {
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 text-muted-foreground"
+            className="h-11 w-11 text-muted-foreground"
             onClick={() => setShowSidebar((v) => !v)}
             title={showSidebar ? t("收起章节目录") : t("展开章节目录")}
             aria-label={t("切换章节目录")}
@@ -322,7 +382,7 @@ export const Editor = ({ dark, onToggleDark }: EditorProps) => {
             variant={showPreview ? "secondary" : "ghost"}
             size="sm"
             onClick={() => setShowPreview((v) => !v)}
-            className="h-8 gap-1.5 text-xs"
+            className="h-11 gap-1.5"
           >
             {showPreview ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
             {t("纸书预览")}
@@ -332,7 +392,7 @@ export const Editor = ({ dark, onToggleDark }: EditorProps) => {
             variant={focusMode ? "secondary" : "ghost"}
             size="sm"
             onClick={handleToggleFocus}
-            className="h-8 gap-1.5 text-xs"
+            className="h-11 gap-1.5"
           >
             {focusMode ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
             {focusMode ? t("退出专注") : t("专注模式")}
@@ -342,7 +402,7 @@ export const Editor = ({ dark, onToggleDark }: EditorProps) => {
             variant="outline"
             size="sm"
             onClick={() => setShowHistory(true)}
-            className="h-8 gap-1.5 text-xs"
+            className="h-11 gap-1.5"
           >
             <History className="h-3.5 w-3.5" />
             {t("版本历史")}
@@ -351,22 +411,14 @@ export const Editor = ({ dark, onToggleDark }: EditorProps) => {
           <Button
             size="sm"
             onClick={() => navigate(`/read/${book.id}?chapter=${currentChapter.id}`)}
-            className="h-8 gap-1.5 text-xs"
+            className="h-11 gap-1.5"
           >
             <BookOpen className="h-3.5 w-3.5" />
             {t("翻书阅读")}
           </Button>
 
+          <ThemeToggle />
           <LanguageSwitch />
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onToggleDark}
-            className="h-8 w-8 rounded-full"
-            aria-label={t("切换明暗主题")}
-          >
-            {dark ? <Sun className="h-4 w-4 text-muted-foreground" /> : <Moon className="h-4 w-4" />}
-          </Button>
         </div>
       </header>
 
@@ -374,15 +426,15 @@ export const Editor = ({ dark, onToggleDark }: EditorProps) => {
       <div ref={layout.workspaceRef} className="flex min-h-0 flex-1 overflow-hidden">
         {/* 左侧章节树 */}
         {showSidebar && (
-          <aside id="editor-chapters" style={{ width: layout.sidebarWidth }} className="flex min-w-0 shrink-0 flex-col border-r border-border/80 bg-card/55">
-            <div className="flex items-center justify-between border-b border-border/60 px-4 py-3">
+          <aside id="editor-chapters" style={{ width: layout.sidebarWidth }} className="flex min-w-0 shrink-0 flex-col bg-[var(--md-sys-color-surface-container-low)]">
+            <div className="flex items-center justify-between px-4 py-3">
               <span className="text-xs font-medium tracking-wider text-muted-foreground">
                 {t("editor.chapterCount", { count: book.chapters.length })}
               </span>
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 gap-1 px-2 text-xs text-primary"
+                className="h-11 gap-1 px-2 text-sm text-primary"
                 onClick={handleAddChapter}
               >
                 <Plus className="h-3.5 w-3.5" />
@@ -398,23 +450,15 @@ export const Editor = ({ dark, onToggleDark }: EditorProps) => {
 
                 return (
                   <li key={ch.id}>
-                    <div
-                      onClick={() => setSelectedChapterId(ch.id)}
-                      className={`group cursor-pointer rounded-xl border px-3 py-2.5 transition-all ${
-                        active
-                          ? "border-ring/25 bg-[hsl(var(--selection))] shadow-sm"
-                          : "border-transparent hover:border-border/70 hover:bg-card/60"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`truncate font-serif text-sm ${
-                            active ? "font-semibold text-foreground" : "text-foreground/80"
-                          }`}
-                        >
-                          {ch.title}
-                        </span>
-                      </div>
+                    <div className={`group rounded-2xl px-3 py-2.5 transition-colors ${active ? "bg-[hsl(var(--selection))]" : "hover:bg-[var(--md-sys-color-surface-container)]"}`}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedChapterId(ch.id)}
+                        aria-current={active ? "page" : undefined}
+                        className={`min-h-11 w-full truncate text-left font-serif text-sm focus-visible:outline-none ${active ? "font-semibold text-foreground" : "text-foreground/80"}`}
+                      >
+                        {ch.title}
+                      </button>
                       <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
                         <span>{t("editor.chars", { count: words.toLocaleString() })}</span>
                         <button
@@ -424,7 +468,7 @@ export const Editor = ({ dark, onToggleDark }: EditorProps) => {
                             handleCycleStatus(ch.id, ch.status);
                           }}
                           title={t("点击切换稿件状态")}
-                          className="inline-flex items-center gap-1 rounded-full bg-secondary/80 px-2 py-0.5 text-[10px] text-secondary-foreground transition-colors hover:bg-secondary"
+                          className="inline-flex min-h-8 items-center gap-1 rounded-full bg-secondary/80 px-2 text-xs text-secondary-foreground transition-colors hover:bg-secondary"
                         >
                           <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
                           {t(status.label as MessageKey)}
@@ -436,7 +480,7 @@ export const Editor = ({ dark, onToggleDark }: EditorProps) => {
               })}
             </ul>
 
-            <div className="border-t border-border/60 px-4 py-3 text-[11px] text-muted-foreground">
+            <div className="px-4 py-3 text-xs text-muted-foreground">
               {t("全书合计")}{" "}
               <span className="font-medium text-foreground">
                 {book.chapters
@@ -456,25 +500,29 @@ export const Editor = ({ dark, onToggleDark }: EditorProps) => {
         <main id="editor-manuscript" className="paper-grain flex min-w-0 flex-1 flex-col bg-background">
           <div className="flex-1 overflow-y-auto px-6 py-8 xl:px-10">
             <div className="mx-auto flex h-full max-w-[680px] flex-col">
+              <label htmlFor="desktop-chapter-title" className="sr-only">{t("章节标题")}</label>
               <input
+                id="desktop-chapter-title"
                 type="text"
                 value={chapterTitle}
                 onChange={(e) => updateDraft({ title: e.target.value })}
                 placeholder={t("输入章节标题…")}
-                className="mb-4 border-b border-border/60 bg-transparent pb-3 font-serif text-2xl font-semibold tracking-wide text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/60"
+                className="mb-4 min-h-12 border-b border-border/60 bg-transparent pb-3 font-serif text-2xl font-semibold tracking-tight text-foreground outline-none placeholder:text-muted-foreground/70 focus-visible:border-primary"
               />
+              <label htmlFor="desktop-chapter-body" className="sr-only">{t("章节正文")}</label>
               <textarea
+                id="desktop-chapter-body"
                 ref={textareaRef}
                 value={content}
                 onChange={(e) => updateDraft({ content: e.target.value })}
                 placeholder={t("在此落笔……段与段之间空一行（双回车），右侧成书排版将自动为你首行缩进并分页。")}
-                className="min-h-[540px] flex-1 resize-none bg-transparent font-serif text-[17px] leading-[2.05] tracking-[0.02em] text-foreground/95 outline-none placeholder:text-muted-foreground/45"
+                className="min-h-[540px] flex-1 resize-none bg-transparent font-serif text-[1.0625rem] leading-[1.85] text-foreground outline-none placeholder:text-muted-foreground/70 focus-visible:ring-0"
               />
             </div>
           </div>
 
           {/* 极细底部创作状态栏 */}
-          <footer className="flex min-h-9 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border/70 bg-card/70 px-4 py-2 text-[11px] text-muted-foreground">
+          <footer className="flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border/70 bg-card px-4 py-2 text-xs text-muted-foreground">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span>{t("editor.chapterChars", { count: chapterWords.toLocaleString() })}</span>
               <span>{t("editor.readingTime", { minutes: readingMins })}</span>
@@ -498,8 +546,8 @@ export const Editor = ({ dark, onToggleDark }: EditorProps) => {
           <section
             style={previewExpanded ? undefined : { width: layout.previewWidth }}
             className={previewExpanded
-              ? "fixed inset-x-4 bottom-4 top-16 z-40 flex flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl"
-              : "hidden min-w-0 shrink-0 flex-col border-l border-border/80 bg-[hsl(var(--preview))] lg:flex"}
+              ? "fixed inset-x-4 bottom-4 top-16 z-40 flex flex-col overflow-hidden rounded-[28px] bg-[hsl(var(--preview))] shadow-[var(--md-sys-elevation-level3)]"
+              : "hidden min-w-0 shrink-0 flex-col bg-[hsl(var(--preview))] lg:flex"}
             aria-label={t("成书排版实时校样")}
             data-preview-page={previewPageIndex}
             data-preview-count={currentPreviewPages.length}
@@ -511,7 +559,7 @@ export const Editor = ({ dark, onToggleDark }: EditorProps) => {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8"
+                  className="h-11 w-11"
                   onClick={() => setPreviewExpanded((value) => !value)}
                   aria-label={previewExpanded ? t("收起放大校样") : t("放大校样")}
                   title={previewExpanded ? t("收起校样 · Esc") : t("放大双页校样")}
@@ -521,7 +569,7 @@ export const Editor = ({ dark, onToggleDark }: EditorProps) => {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7"
+                  className="h-11 w-11"
                   disabled={previewPageIndex <= 0 || previewBusy}
                   onClick={() => previewFlipRef.current?.flipPrev("bottom")}
                   aria-label={t("预览上一页")}
@@ -536,7 +584,7 @@ export const Editor = ({ dark, onToggleDark }: EditorProps) => {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7"
+                  className="h-11 w-11"
                   disabled={previewPageIndex + 2 >= currentPreviewPages.length || previewBusy}
                   onClick={() => previewFlipRef.current?.flipNext("bottom")}
                   aria-label={t("预览下一页")}
@@ -581,7 +629,7 @@ export const Editor = ({ dark, onToggleDark }: EditorProps) => {
                 </div>
               </div>
             </div>
-            <p className="shrink-0 border-t border-border/60 px-5 py-3 text-center text-[11px] leading-relaxed text-muted-foreground">
+            <p className="shrink-0 border-t border-border/60 px-5 py-3 text-center text-xs leading-relaxed text-muted-foreground">
               {currentPreviewPages.length > 2
                 ? t("按住右页外角向左拖过书脊翻页 · 拖动左页外角可往回翻")
                 : currentPreviewPages.length > 0

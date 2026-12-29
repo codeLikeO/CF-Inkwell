@@ -27,7 +27,7 @@ export function InsertMenu({ onInsert }: { onInsert: (before: string, after?: st
 
   return <div ref={root} className="relative"
     onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
-    <Button ref={trigger} variant="ghost" size="sm" className="h-8 gap-1.5 text-xs"
+    <Button ref={trigger} variant="ghost" size="sm" className="h-11 gap-1.5"
       aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
       onClick={() => { initialFocus.current = 0; setOpen(value => !value); }}
       onKeyDown={event => {

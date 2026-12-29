@@ -1,70 +1,156 @@
 :root {
   color-scheme: light;
-  --background: 240.00 11.11% 96.47%;
-  --foreground: 240.00 3.33% 11.76%;
-  --card: 0.00 0.00% 100.00%;
-  --card-foreground: 240.00 3.33% 11.76%;
-  --primary: 220.00 7.83% 22.55%;
-  --primary-foreground: 0.00 0.00% 100.00%;
-  --secondary: 240.00 7.69% 92.35%;
-  --secondary-foreground: 240.00 4.50% 21.76%;
-  --accent: 240.00 8.00% 90.20%;
-  --accent-foreground: 240.00 3.33% 11.76%;
-  --muted: 240.00 6.25% 93.73%;
-  --muted-foreground: 240.00 3.88% 40.39%;
-  --destructive: 353.79 67.44% 42.16%;
-  --destructive-foreground: 0.00 0.00% 100.00%;
-  --border: 240.00 7.89% 85.10%;
-  --input: 240.00 6.57% 73.14%;
-  --ring: 210.13 100.00% 44.51%;
-  --paper: 0.00 0.00% 98.04%;
-  --paper-foreground: 240.00 2.70% 14.51%;
-  --amber-ink: 240.00 3.70% 42.35%;
-  --preview: 240.00 10.53% 92.55%;
-  --selection: 214.74 57.58% 93.53%;
+  --background: 270 50% 99%;
+  --foreground: 260 8% 12%;
+  --card: 270 33% 97%;
+  --card-foreground: 260 8% 12%;
+  --primary: 255 30% 52%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 268 50% 92%;
+  --secondary-foreground: 260 24% 18%;
+  --accent: 268 50% 92%;
+  --accent-foreground: 260 24% 18%;
+  --muted: 270 20% 93%;
+  --muted-foreground: 260 8% 30%;
+  --destructive: 4 65% 42%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 265 14% 85%;
+  --input: 265 15% 55%;
+  --ring: 255 30% 52%;
+  --paper: 270 50% 99%;
+  --paper-foreground: 260 8% 12%;
+  --amber-ink: 280 24% 40%;
+  --preview: 270 24% 95%;
+  --selection: 266 52% 89%;
+  --md-sys-color-primary: #7562ad;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #e9ddff;
+  --md-sys-color-on-primary-container: #24124f;
+  --md-sys-color-secondary: #655a7d;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #eaddff;
+  --md-sys-color-on-secondary-container: #211a30;
+  --md-sys-color-tertiary: #80525d;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #ffd9e1;
+  --md-sys-color-on-tertiary-container: #32101b;
+  --md-sys-color-error: #b3261e;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #f9dedc;
+  --md-sys-color-on-error-container: #410e0b;
+  --md-sys-color-background: #faf7ff;
+  --md-sys-color-on-background: #1d1b20;
+  --md-sys-color-surface: #faf7ff;
+  --md-sys-color-surface-dim: #dcd8e0;
+  --md-sys-color-surface-bright: #faf7ff;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #f4f0fa;
+  --md-sys-color-surface-container: #eeeaf4;
+  --md-sys-color-surface-container-high: #e8e4ee;
+  --md-sys-color-surface-container-highest: #e2dee8;
+  --md-sys-color-on-surface: #1d1b20;
+  --md-sys-color-surface-variant: #e7e0ec;
+  --md-sys-color-on-surface-variant: #49454f;
+  --md-sys-color-outline: #79747e;
+  --md-sys-color-outline-variant: #cac4d0;
+  --md-sys-color-inverse-surface: #322f35;
+  --md-sys-color-inverse-on-surface: #f5eff7;
+  --md-sys-color-inverse-primary: #cfbaff;
+  --md-sys-color-scrim: #000000;
+  --md-sys-elevation-level1: 0 1px 2px rgb(35 26 52 / 12%);
+  --md-sys-elevation-level2: 0 2px 4px rgb(35 26 52 / 14%);
+  --md-sys-elevation-level3: 0 4px 8px rgb(35 26 52 / 16%);
 }
 
-.dark {
+:root[data-theme="dark"] {
   color-scheme: dark;
-  --background: 240.00 3.45% 11.37%;
-  --foreground: 240.00 8.57% 93.14%;
-  --card: 240.00 3.61% 16.27%;
-  --card-foreground: 240.00 8.57% 93.14%;
-  --primary: 240.00 5.75% 82.94%;
-  --primary-foreground: 240.00 3.45% 11.37%;
-  --secondary: 240.00 2.80% 20.98%;
-  --secondary-foreground: 240.00 9.43% 89.61%;
-  --accent: 240.00 3.23% 24.31%;
-  --accent-foreground: 240.00 11.11% 96.47%;
-  --muted: 240.00 3.03% 19.41%;
-  --muted-foreground: 240.00 4.94% 68.24%;
-  --destructive: 355.57 100.00% 76.08%;
-  --destructive-foreground: 240.00 3.45% 11.37%;
-  --border: 240.00 2.86% 27.45%;
-  --input: 240.00 3.03% 45.29%;
-  --ring: 214.84 100.00% 69.61%;
-  --paper: 240.00 2.22% 17.65%;
-  --paper-foreground: 240.00 8.20% 88.04%;
-  --amber-ink: 240.00 4.94% 68.24%;
-  --preview: 240.00 2.86% 13.73%;
-  --selection: 214.55 25.58% 25.29%;
+  --background: 270 15% 8%;
+  --foreground: 270 20% 94%;
+  --card: 270 13% 12%;
+  --card-foreground: 270 20% 94%;
+  --primary: 258 100% 87%;
+  --primary-foreground: 260 28% 20%;
+  --secondary: 268 18% 23%;
+  --secondary-foreground: 270 30% 92%;
+  --accent: 268 18% 23%;
+  --accent-foreground: 270 30% 92%;
+  --muted: 270 12% 18%;
+  --muted-foreground: 270 10% 78%;
+  --destructive: 4 75% 80%;
+  --destructive-foreground: 4 45% 18%;
+  --border: 270 8% 28%;
+  --input: 270 10% 60%;
+  --ring: 258 100% 87%;
+  --paper: 270 15% 10%;
+  --paper-foreground: 270 20% 94%;
+  --amber-ink: 280 22% 76%;
+  --preview: 270 12% 10%;
+  --selection: 260 25% 26%;
+  --md-sys-color-primary: #cfbaff;
+  --md-sys-color-on-primary: #381e72;
+  --md-sys-color-primary-container: #4f378b;
+  --md-sys-color-on-primary-container: #e9ddff;
+  --md-sys-color-secondary: #cfc2e8;
+  --md-sys-color-on-secondary: #352d45;
+  --md-sys-color-secondary-container: #4c435c;
+  --md-sys-color-on-secondary-container: #eaddff;
+  --md-sys-color-tertiary: #f0b7c6;
+  --md-sys-color-on-tertiary: #4b2530;
+  --md-sys-color-tertiary-container: #653b47;
+  --md-sys-color-on-tertiary-container: #ffd9e1;
+  --md-sys-color-error: #f2b8b5;
+  --md-sys-color-on-error: #601410;
+  --md-sys-color-error-container: #8c1d18;
+  --md-sys-color-on-error-container: #f9dedc;
+  --md-sys-color-background: #141218;
+  --md-sys-color-on-background: #e6e0e9;
+  --md-sys-color-surface: #141218;
+  --md-sys-color-surface-dim: #141218;
+  --md-sys-color-surface-bright: #3a373e;
+  --md-sys-color-surface-container-lowest: #0f0d13;
+  --md-sys-color-surface-container-low: #1d1a22;
+  --md-sys-color-surface-container: #211e26;
+  --md-sys-color-surface-container-high: #2b2830;
+  --md-sys-color-surface-container-highest: #36323b;
+  --md-sys-color-on-surface: #e6e0e9;
+  --md-sys-color-surface-variant: #49454f;
+  --md-sys-color-on-surface-variant: #cac4d0;
+  --md-sys-color-outline: #948f9a;
+  --md-sys-color-outline-variant: #49454f;
+  --md-sys-color-inverse-surface: #e6e0e9;
+  --md-sys-color-inverse-on-surface: #322f35;
+  --md-sys-color-inverse-primary: #6750a4;
+  --md-sys-color-scrim: #000000;
+  --md-sys-elevation-level1: 0 1px 2px rgb(0 0 0 / 24%);
+  --md-sys-elevation-level2: 0 2px 4px rgb(0 0 0 / 28%);
+  --md-sys-elevation-level3: 0 4px 8px rgb(0 0 0 / 32%);
 }
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Reading chrome follows its own paper appearance, independently of the workspace. */
 .reader-chrome {
-  --ring: 210.18 100% 44.51%;
+  background: color-mix(in srgb, var(--md-sys-color-surface-container) 92%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
 }
+
 .reader-chrome-night {
-  --ring: 214.84 100% 69.61%;
+  background: color-mix(in srgb, var(--md-sys-color-surface-container) 92%, transparent);
+}
+
+.reader-modal-scrim {
+  background: rgb(0 0 0 / 32%);
 }
 
 .studio-dialog {
   max-height: calc(100dvh - 2rem);
+  border-radius: 28px;
+  background: var(--md-sys-color-surface-container-high);
+  box-shadow: var(--md-sys-elevation-level3);
 }
+
 .studio-dialog::backdrop {
   background: rgb(15 15 18 / 42%);
   backdrop-filter: blur(5px);
@@ -75,25 +161,136 @@
     @apply border-border;
   }
 
+  html {
+    font-family: "Roboto Flex Variable", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    font-optical-sizing: auto;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    font-size: 100%;
+  }
+
   body {
-    @apply bg-background text-foreground font-sans antialiased selection:bg-blue-500/20 dark:selection:bg-blue-400/25;
+    @apply bg-background text-foreground font-sans antialiased selection:bg-primary/20;
+    margin: 0;
+  }
+
+  :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 3px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
 }
 
-/* 细腻纸张纤维噪点纹理（纯 SVG Data URI，零网络请求） */
+.material-symbol-icon {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+}
+
+.symbol-dark-mode { mask-image: url("/icons/dark_mode.svg"); -webkit-mask-image: url("/icons/dark_mode.svg"); }
+.symbol-light-mode { mask-image: url("/icons/light_mode.svg"); -webkit-mask-image: url("/icons/light_mode.svg"); }
+.symbol-edit-square { mask-image: url("/icons/edit_square.svg"); -webkit-mask-image: url("/icons/edit_square.svg"); }
+
+.m3-stateful {
+  isolation: isolate;
+  position: relative;
+}
+
+.m3-stateful::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms cubic-bezier(0.2, 0.8, 0.2, 1.15);
+}
+
+.m3-stateful:hover::before { opacity: 0.08; }
+.m3-stateful:focus-visible::before { opacity: 0.12; }
+.m3-stateful:active::before { opacity: 0.12; }
+
+.m3-tonal-panel {
+  border-color: transparent !important;
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.m3-floating-surface {
+  border-color: transparent !important;
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--md-sys-elevation-level2);
+}
+
+md-icon-button {
+  --md-icon-button-icon-color: var(--md-sys-color-on-surface-variant);
+  --md-icon-button-hover-icon-color: var(--md-sys-color-on-surface);
+  --md-icon-button-pressed-icon-color: var(--md-sys-color-primary);
+  --md-icon-button-state-layer-shape: 50%;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+md-filled-button,
+md-outlined-button,
+md-filled-tonal-button,
+md-text-button {
+  --md-filled-button-container-shape: 999px;
+  --md-outlined-button-container-shape: 999px;
+  --md-filled-tonal-button-container-shape: 999px;
+  --md-text-button-container-shape: 999px;
+  --md-filled-button-label-text-font: "Roboto Flex Variable", sans-serif;
+  --md-outlined-button-label-text-font: "Roboto Flex Variable", sans-serif;
+  --md-filled-tonal-button-label-text-font: "Roboto Flex Variable", sans-serif;
+  --md-text-button-label-text-font: "Roboto Flex Variable", sans-serif;
+  --md-filled-button-label-text-weight: 600;
+  --md-outlined-button-label-text-weight: 600;
+  --md-filled-tonal-button-label-text-weight: 600;
+  --md-text-button-label-text-weight: 600;
+}
+
+md-filled-button.m3-danger-button {
+  --md-filled-button-container-color: var(--md-sys-color-error);
+  --md-filled-button-label-text-color: var(--md-sys-color-on-error);
+  --md-filled-button-hover-label-text-color: var(--md-sys-color-on-error);
+  --md-filled-button-hover-state-layer-color: var(--md-sys-color-on-error);
+}
+
+md-fab {
+  --md-fab-container-color: var(--md-sys-color-primary-container);
+  --md-fab-icon-color: var(--md-sys-color-on-primary-container);
+  --md-fab-label-text-color: var(--md-sys-color-on-primary-container);
+  --md-fab-hover-container-elevation: 3;
+  --md-fab-pressed-container-elevation: 1;
+  --md-fab-container-shape: 20px;
+  --md-fab-label-text-font: "Roboto Flex Variable", sans-serif;
+  --md-fab-label-text-size: 14px;
+  --md-fab-label-text-weight: 600;
+}
+
 .paper-grain {
-  background-image: radial-gradient(rgba(60, 60, 67, 0.018) 1px, transparent 0),
+  background-image:
+    radial-gradient(rgba(60, 60, 67, 0.014) 1px, transparent 0),
     radial-gradient(rgba(60, 60, 67, 0.008) 1px, transparent 0);
   background-size: 24px 24px;
   background-position: 0 0, 12px 12px;
 }
 
-.dark .paper-grain {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.008) 1px, transparent 0),
+html[data-theme="dark"] .paper-grain {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.008) 1px, transparent 0),
     radial-gradient(rgba(255, 255, 255, 0.004) 1px, transparent 0);
 }
 
-/* 书房桌面氛围纹理 */
 .desk-surface {
   background-image:
     radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.18) 0%, transparent 65%),
@@ -106,7 +303,6 @@
     );
 }
 
-/* 优雅细滚动条 */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -125,7 +321,6 @@
   background: hsl(var(--muted-foreground) / 0.55);
 }
 
-/* 翻书页角微翘提示动效 */
 @keyframes corner-breathe {
   0%, 100% {
     transform: scale(1) translate(0, 0);
@@ -141,7 +336,6 @@
   animation: corner-breathe 2.6s ease-in-out infinite;
 }
 
-/* page-flip 引擎内部容器渲染平滑度优化 */
 .stf__parent {
   perspective: 2400px !important;
 }
@@ -155,7 +349,6 @@
   -webkit-backface-visibility: hidden;
 }
 
-/* 翻页时书脊深度与纸张曲面光影增强 */
 .book-page-left {
   box-shadow: inset -18px 0 26px -14px rgba(25, 25, 28, 0.16);
 }
@@ -168,9 +361,41 @@
   background-image: radial-gradient(rgba(255, 255, 255, 0.006) 0.6px, transparent 0);
   background-size: 10px 10px;
 }
-.desk-surface.desk-night {
-  background-image: radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, 0.02), transparent 70%);
+
+@media (max-width: 639px) {
+  button,
+  [role="button"] {
+    min-height: 44px;
+  }
 }
+
+@media (prefers-reduced-transparency: reduce) {
+  .reader-chrome {
+    background: var(--md-sys-color-surface-container);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .reader-chrome-night {
+    background: var(--md-sys-color-surface-container);
+  }
+
+  .studio-dialog::backdrop {
+    backdrop-filter: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .page-curl-hint { animation: none; }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .page-curl-hint {
+    animation: none;
+  }
 }

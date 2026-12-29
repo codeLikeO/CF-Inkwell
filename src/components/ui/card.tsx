@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 const cardVariants = cva(
-  "rounded-xl border bg-card text-card-foreground shadow",
+  "rounded-[24px] bg-[var(--md-sys-color-surface-container-low)] text-card-foreground",
   {
     variants: {},
     defaultVariants: {},

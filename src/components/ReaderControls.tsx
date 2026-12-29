@@ -1,4 +1,5 @@
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { t, useI18n, type MessageKey } from "@/lib/i18n";
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -83,8 +84,8 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
 
   const isMidnight = paperTheme === "midnight";
   const surfaceClass = isMidnight
-    ? "reader-chrome reader-chrome-night bg-[#2c2c2e]/95 text-[#ececef] border-[#48484d]"
-    : "reader-chrome bg-[#fafafa]/95 text-[#242426] border-[#d6d6dc]";
+    ? "reader-chrome reader-chrome-night text-foreground"
+    : "reader-chrome text-foreground";
 
   const safeTotal = Math.max(1, totalPages);
   const progressPct = Math.round(((currentPage + 1) / safeTotal) * 100);
@@ -94,7 +95,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
       {/* 顶部悬浮毛玻璃导航条 */}
       <header
         onClick={(e) => e.stopPropagation()}
-        className={`pointer-events-auto fixed top-0 left-0 right-0 z-40 flex h-14 items-center justify-between border-b px-4 backdrop-blur-md transition-all duration-300 md:px-6 ${surfaceClass} ${
+        className={`pointer-events-auto fixed top-0 left-0 right-0 z-40 flex min-h-16 items-center justify-between rounded-b-[28px] px-2 transition-all duration-300 sm:px-4 md:px-6 ${surfaceClass} ${
           visible || showTOC || showSettings
             ? "translate-y-0 opacity-100"
             : "-translate-y-full opacity-0 pointer-events-none"
@@ -120,6 +121,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
 
         <div className="flex items-center gap-1">
           <LanguageSwitch />
+          {!isMobile && <ThemeToggle />}
           {!isMobile && (
             <Button
               variant="ghost"
@@ -139,7 +141,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
             onClick={onToggleSound}
             aria-label={soundEnabled ? t("关闭翻纸音效") : t("开启翻纸音效")}
             title={soundEnabled ? t("翻纸声：开") : t("翻纸声：关")}
-            className="h-9 w-9 text-current hover:bg-current/10"
+            className="h-11 w-11 text-current hover:bg-current/10"
           >
             {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4 opacity-55" />}
           </Button>
@@ -151,7 +153,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
               onClick={onToggleFullscreen}
               aria-label={isFullscreen ? t("退出全屏") : t("全屏阅读")}
               title={isFullscreen ? t("退出全屏") : t("全屏阅读")}
-              className="h-9 w-9 text-current hover:bg-current/10"
+              className="h-11 w-11 text-current hover:bg-current/10"
             >
               {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
             </Button>
@@ -166,7 +168,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
             }}
             aria-label={t("目录")}
             title={t("章节目录")}
-            className="h-9 w-9 text-current hover:bg-current/10"
+            className="h-11 w-11 text-current hover:bg-current/10"
           >
             <List className="h-4 w-4" />
           </Button>
@@ -180,7 +182,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
             }}
             aria-label={t("阅读设置")}
             title={t("版式与纸张设置")}
-            className="h-9 w-9 text-current hover:bg-current/10"
+            className="h-11 w-11 text-current hover:bg-current/10"
           >
             <Settings2 className="h-4 w-4" />
           </Button>
@@ -190,25 +192,25 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
       {/* 底部悬浮翻页控制胶囊 + 进度滑块 */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`pointer-events-auto fixed bottom-5 left-1/2 z-40 w-[calc(100%-32px)] max-w-xl -translate-x-1/2 rounded-2xl border px-4 py-2.5 shadow-xl backdrop-blur-md transition-all duration-300 ${surfaceClass} ${
+        className={`pointer-events-auto fixed bottom-[calc(env(safe-area-inset-bottom)+12px)] left-1/2 z-40 w-[calc(100%-24px)] max-w-xl -translate-x-1/2 rounded-[28px] px-2 py-2.5 transition-all duration-300 sm:px-4 ${surfaceClass} ${
           visible || showTOC || showSettings
             ? "translate-y-0 opacity-100"
             : "translate-y-6 opacity-0 pointer-events-none"
         }`}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex min-h-11 items-center gap-2 sm:gap-3">
           <Button
             variant="ghost"
             size="icon"
             onClick={onPrev}
             disabled={currentPage <= 0}
             aria-label={t("上一页")}
-            className="h-8 w-8 shrink-0 rounded-full text-current hover:bg-current/10"
+            className="h-11 w-11 shrink-0 rounded-full text-current hover:bg-current/10"
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
 
-          <div className="flex flex-1 flex-col gap-1">
+          <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
             <input
               type="range"
               min={0}
@@ -216,9 +218,9 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
               value={Math.min(currentPage, Math.max(0, totalPages - 1))}
               onChange={(e) => onTurnToPage(Number(e.target.value))}
               aria-label={t("阅读页码进度")}
-              className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-current/15 accent-[hsl(var(--ring))]"
+              className="h-11 w-full cursor-pointer appearance-none rounded-full bg-transparent accent-[hsl(var(--ring))]"
             />
-            <div className="flex items-center justify-between text-[11px] opacity-70">
+            <div className="flex items-center justify-between text-xs opacity-80">
               <span className="truncate font-serif">
                 {t("reader.pages", { page: Math.min(currentPage + 1, safeTotal), total: safeTotal })}
               </span>
@@ -232,7 +234,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
             onClick={onNext}
             disabled={currentPage + (dualView ? 2 : 1) >= totalPages}
             aria-label={t("下一页")}
-            className="h-8 w-8 shrink-0 rounded-full text-current hover:bg-current/10"
+            className="h-11 w-11 shrink-0 rounded-full text-current hover:bg-current/10"
           >
             <ChevronRight className="h-4 w-4" />
           </Button>
@@ -242,13 +244,13 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
       {/* 左侧滑出式目录抽屉（非全屏遮挡，保留书籍阅读语境） */}
       {showTOC && (
         <div
-          className="fixed inset-0 z-50 flex bg-black/25 backdrop-blur-[1px] animate-in fade-in duration-150"
+          className="reader-modal-scrim fixed inset-0 z-50 flex animate-in fade-in duration-150"
           role="dialog"
           aria-modal="true"
           onClick={() => setShowTOC(false)}
         >
           <aside
-            className={`flex h-full w-80 max-w-[85vw] flex-col border-r shadow-2xl backdrop-blur-xl animate-in slide-in-from-left duration-200 ${surfaceClass}`}
+            className={`flex h-full w-80 max-w-[85vw] flex-col rounded-r-[28px] bg-[var(--md-sys-color-surface-container)] text-foreground shadow-[var(--md-sys-elevation-level3)] animate-in slide-in-from-left duration-200`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-current/10 px-5 py-4">
@@ -260,7 +262,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
                 variant="ghost"
                 size="icon"
                 onClick={() => setShowTOC(false)}
-                className="h-8 w-8 text-current"
+                className="h-11 w-11 text-current"
                 aria-label={t("关闭目录")}
               >
                 <X className="h-4 w-4" />
@@ -281,7 +283,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
                       if (ch.startPage >= 0) onTurnToPage(ch.startPage);
                       setShowTOC(false);
                     }}
-                    className={`flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-left transition-colors ${
+                    className={`flex min-h-11 w-full items-center justify-between rounded-xl px-3.5 py-2 text-left transition-colors ${
                       isCurrent
                         ? "bg-current/10 font-semibold text-current"
                         : "hover:bg-current/5"
@@ -305,19 +307,22 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
           onClick={(e) => e.stopPropagation()}
           role="dialog"
           aria-label={t("阅读设置")}
-          className={`fixed top-16 right-4 z-50 w-80 max-w-[calc(100vw-32px)] rounded-2xl border p-5 shadow-2xl backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150 md:right-6 ${surfaceClass}`}
+          className={`fixed top-16 right-4 z-50 w-80 max-w-[calc(100vw-32px)] rounded-[28px] bg-[var(--md-sys-color-surface-container-high)] p-5 text-foreground shadow-[var(--md-sys-elevation-level3)] animate-in fade-in zoom-in-95 duration-150 md:right-6`}
         >
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-serif text-sm font-semibold">{t("纸张与版式设置")}</h2>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 text-current"
-              onClick={() => setShowSettings(false)}
-              aria-label={t("关闭设置")}
-            >
-              <X className="h-3.5 w-3.5" />
-            </Button>
+            <div className="flex items-center">
+              {isMobile && <ThemeToggle />}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-11 w-11 text-current"
+                onClick={() => setShowSettings(false)}
+                aria-label={t("关闭设置")}
+              >
+                <X className="h-3.5 w-3.5" />
+              </Button>
+            </div>
           </div>
 
           <div className="space-y-5">
@@ -333,7 +338,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
                       key={paper}
                       type="button"
                       onClick={() => onChangePaperTheme(paper)}
-                      className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs transition-all ${
+                      className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-sm transition-colors ${
                         active
                           ? "border-[hsl(var(--ring))]/60 bg-[hsl(var(--ring))]/10 font-medium"
                           : "border-current/15 hover:border-current/35"
@@ -361,7 +366,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
                       key={opt.value}
                       type="button"
                       onClick={() => onChangeFontScale(opt.value)}
-                      className={`rounded-lg py-1.5 text-xs transition-colors ${
+                      className={`min-h-11 rounded-lg px-2 text-sm transition-colors ${
                         active
                           ? "bg-current/10 font-medium"
                           : "opacity-75 hover:opacity-100"

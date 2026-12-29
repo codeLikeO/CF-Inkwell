@@ -2,9 +2,8 @@ import { t } from "./i18n";
 import { cloudMode, cloudBooks, saveCloudLibrary } from "./cloud";
 import { Book, BookCoverStyle, Chapter, ChapterStatus, RevisionSnapshot, demoBooks } from "@/data/demo";
 
-const STORAGE_KEY = "novel-studio:books:v1";
-const THEME_KEY = "novel-studio:theme:v1";
-const READER_PREFS_KEY = "novel-studio:reader-prefs:v1";
+const STORAGE_KEY = "cf-inkwell:books:v1";
+const READER_PREFS_KEY = "cf-inkwell:reader-prefs:v1";
 
 export type ReaderPaperTheme = "parchment" | "ivory" | "sage" | "midnight";
 
@@ -201,25 +200,6 @@ export function saveChapterSnapshot(
   });
   saveBooks(next);
   return updatedBook;
-}
-
-export function loadThemePreference(): boolean {
-  try {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved === "dark") return true;
-    if (saved === "light") return false;
-    return false;
-  } catch {
-    return false;
-  }
-}
-
-export function saveThemePreference(isDark: boolean): void {
-  try {
-    localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
-  } catch {
-    // ignore
-  }
 }
 
 export function loadReaderPrefs(): ReaderPreferences {

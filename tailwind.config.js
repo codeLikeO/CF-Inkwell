@@ -1,24 +1,24 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  darkMode: ["class"],
+  darkMode: "class",
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       fontFamily: {
         sans: [
-          '"Noto Sans SC"',
-          '"Noto Sans CJK SC"',
+          '"Roboto Flex Variable"',
+          '-apple-system',
+          'BlinkMacSystemFont',
           '"PingFang SC"',
           '"Hiragino Sans GB"',
           '"Microsoft YaHei"',
+          '"Noto Sans CJK SC"',
           'ui-sans-serif',
           'system-ui',
           'sans-serif',
         ],
         serif: [
-          '"Noto Serif SC"',
-          '"Noto Serif CJK SC"',
-          '"Source Han Serif SC"',
+          'ui-serif',
           '"Songti SC"',
           '"STSong"',
           '"SimSun"',
@@ -26,10 +26,9 @@ module.exports = {
           'serif',
         ],
         display: [
-          '"Playfair Display"',
-          '"Noto Serif SC"',
-          '"Noto Serif CJK SC"',
-          'Georgia',
+          '"Roboto Flex Variable"',
+          '"PingFang SC"',
+          '"Noto Sans CJK SC"',
           'serif',
         ],
       },

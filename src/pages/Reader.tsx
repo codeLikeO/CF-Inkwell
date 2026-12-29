@@ -37,7 +37,6 @@ export const Reader = () => {
   const rootRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const flipBookRef = useRef<FlipBookHandle>(null);
-  const hudTimerRef = useRef<number | undefined>(undefined);
   const soundEnabledRef = useRef(prefs.soundEnabled);
   soundEnabledRef.current = prefs.soundEnabled;
 
@@ -48,14 +47,6 @@ export const Reader = () => {
       saveReaderPrefs(next);
       return next;
     });
-  }, []);
-
-  // 初次进入 3.5 秒后若未操作，自动淡出 HUD 进入沉浸阅读
-  useEffect(() => {
-    hudTimerRef.current = window.setTimeout(() => {
-      setShowControls(false);
-    }, 3500);
-    return () => window.clearTimeout(hudTimerRef.current);
   }, []);
 
   // 按当前字号重新动态分页
@@ -198,7 +189,6 @@ export const Reader = () => {
     <div
       ref={rootRef}
       className={`desk-surface ${prefs.paperTheme === "midnight" ? "desk-night" : ""} relative flex h-[100dvh] w-full flex-col overflow-hidden transition-colors duration-500 ${themeMeta.deskBg}`}
-      onPointerDown={() => window.clearTimeout(hudTimerRef.current)}
       data-flip-state={engineState}
       data-current-page={currentPage}
       data-page-count={pages.length}
@@ -207,7 +197,7 @@ export const Reader = () => {
       {/* 顶部隐形唤起热区（鼠标移至顶部边缘自动显示控制条） */}
       <div
         className="fixed top-0 left-0 right-0 z-30 h-8"
-        onMouseEnter={() => { window.clearTimeout(hudTimerRef.current); setShowControls(true); }}
+        onMouseEnter={() => setShowControls(true)}
       />
 
       {/* 书桌主舞台 */}
