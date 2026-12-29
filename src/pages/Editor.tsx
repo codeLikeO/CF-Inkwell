@@ -1,0 +1,607 @@
+import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { t, useI18n, type MessageKey } from "@/lib/i18n";
+import { cloudMode, cloudSnapshot, subscribeCloud } from "@/lib/cloud";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { ResizeHandle } from "@/components/ResizeHandle";
+import { InsertMenu } from "@/components/InsertMenu";
+import { useEditorLayout } from "@/lib/editor-layout";
+import { HistoryPanel } from "@/components/HistoryPanel";
+import { PaperPage } from "@/components/PaperPage";
+import { FlipBook, FlipBookHandle } from "@/components/FlipBook";
+import { BookFrame } from "@/components/BookFrame";
+import { ChapterStatus } from "@/data/demo";
+import { useIsMobile } from "@/lib/hooks";
+import { BookPage, LAYOUT, paginateBook } from "@/lib/pagination";
+import {
+  addChapterToBook,
+  countChineseWords,
+  estimateReadingMinutes,
+  getBookById,
+  saveChapterSnapshot,
+  updateChapterContent,
+} from "@/lib/storage";
+import {
+  ArrowLeft,
+  BookOpen,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  History,
+  Maximize2,
+  Minimize2,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+  Sun,
+  X,
+} from "lucide-react";
+
+interface EditorProps {
+  dark: boolean;
+  onToggleDark: () => void;
+}
+
+const STATUS_META: Record<ChapterStatus, { label: string; dot: string }> = {
+  draft: { label: "初稿", dot: "bg-amber-500/80" },
+  revising: { label: "润色中", dot: "bg-sky-500/80" },
+  final: { label: "已定稿", dot: "bg-emerald-500/80" },
+};
+
+export const Editor = ({ dark, onToggleDark }: EditorProps) => {
+  const { locale } = useI18n();
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const requestedChapterId = Number(searchParams.get("chapter"));
+  const isMobile = useIsMobile();
+  const cloudSave = useSyncExternalStore(subscribeCloud, cloudSnapshot);
+
+  const [book, setBook] = useState(() => getBookById(Number(id)));
+  const [selectedChapterId, setSelectedChapterId] = useState<number>(
+    () => book?.chapters.find((ch) => ch.id === requestedChapterId)?.id ?? book?.chapters[0]?.id ?? 1
+  );
+  const [showSidebar, setShowSidebar] = useState(true);
+  const [showPreview, setShowPreview] = useState(true);
+  const [focusMode, setFocusMode] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const [previewPageIndex, setPreviewPageIndex] = useState(0);
+  const [previewPages, setPreviewPages] = useState<BookPage[]>([]);
+  const [previewScale, setPreviewScale] = useState(0.72);
+  const [previewFlipState, setPreviewFlipState] = useState("read");
+  const [previewExpanded, setPreviewExpanded] = useState(false);
+
+  const layout = useEditorLayout(showSidebar, showPreview, previewExpanded, isMobile);
+
+  const previewWrapRef = useRef<HTMLDivElement>(null);
+  const previewFlipRef = useRef<FlipBookHandle>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // 路由变化时重新加载书目
+  useEffect(() => {
+    const loaded = getBookById(Number(id));
+    setBook(loaded);
+    if (loaded?.chapters[0]) {
+      setSelectedChapterId(loaded.chapters.find((ch) => ch.id === requestedChapterId)?.id ?? loaded.chapters[0].id);
+    }
+  }, [id, requestedChapterId]);
+
+  const currentChapter = useMemo(() => {
+    if (!book) return undefined;
+    return book.chapters.find((c) => c.id === selectedChapterId) || book.chapters[0];
+  }, [book, selectedChapterId]);
+
+  const chapterTitle = currentChapter?.title ?? "";
+  const content = currentChapter?.content ?? "";
+  const currentPreviewPages = useMemo(
+    () => previewPages.filter((page) => page.chapterId === currentChapter?.id),
+    [previewPages, currentChapter?.id]
+  );
+  const previewSheets = useMemo(() => {
+    const sheets = currentPreviewPages.map((page, index) => (
+    <PaperPage
+      key={page.pageNumber}
+      bookTitle={book?.title}
+      title={page.chapterTitle}
+      fragments={page.fragments}
+      pageNumber={page.pageNumber}
+      showTitle={page.showTitle}
+      theme={dark ? "midnight" : "parchment"}
+      side={index % 2 === 0 ? "left" : "right"}
+    />
+    ));
+    if (sheets.length % 2 === 1) sheets.push(
+      <PaperPage key="blank" title="" pageNumber={sheets.length + 1} blank theme={dark ? "midnight" : "parchment"} side="right" />
+    );
+    return sheets;
+  }, [currentPreviewPages, book?.title, dark]);
+  const previewBusy = previewFlipState === "flipping" || previewFlipState === "user_fold";
+
+  // 同步保存每次输入，让切章、返回书架和刷新都能读到最新稿件。
+  const updateDraft = (patch: { title?: string; content?: string }) => {
+    if (!book || !currentChapter) return;
+    const updated = updateChapterContent(book.id, currentChapter.id, patch);
+    if (updated) setBook(updated);
+  };
+
+  useEffect(() => {
+    setPreviewPageIndex(0);
+    setPreviewFlipState("read");
+  }, [book?.id, currentChapter?.id]);
+
+  useEffect(() => {
+    if (!previewExpanded) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPreviewExpanded(false);
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [previewExpanded]);
+
+  // 实时按纸书真实排版引擎为当前章节分页预览
+  useEffect(() => {
+    if (!currentChapter || !showPreview) return;
+    let active = true;
+    const timer = window.setTimeout(() => {
+      paginateBook([
+        {
+          id: currentChapter.id,
+          title: chapterTitle || t("未命名章节"),
+          content,
+        },
+      ]).then((res) => {
+        if (!active) return;
+        setPreviewPages(res);
+        setPreviewPageIndex((prev) => Math.min(prev, Math.max(0, res.length - 1)));
+      });
+    }, 180);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [chapterTitle, content, currentChapter?.id, showPreview, locale]);
+
+  // 自适应计算右侧纸书预览缩放比例
+  useEffect(() => {
+    const updatePreviewScale = () => {
+      if (!previewWrapRef.current) return;
+      const w = previewWrapRef.current.clientWidth - 48;
+      const h = previewWrapRef.current.clientHeight - 48;
+      const s = Math.min(1, Math.max(0.2, Math.min(w / (LAYOUT.PAGE_WIDTH * 2), h / LAYOUT.PAGE_HEIGHT)));
+      setPreviewScale(s);
+    };
+    updatePreviewScale();
+    const observer = new ResizeObserver(updatePreviewScale);
+    if (previewWrapRef.current) observer.observe(previewWrapRef.current);
+    return () => observer.disconnect();
+  }, [showPreview, showSidebar, focusMode, isMobile]);
+
+  // 切换专注模式时同时收起/展开辅助面板
+  const handleToggleFocus = () => {
+    setFocusMode((prev) => {
+      const next = !prev;
+      if (next) {
+        setShowSidebar(false);
+        setShowPreview(false);
+      } else {
+        setShowSidebar(true);
+        setShowPreview(true);
+      }
+      return next;
+    });
+  };
+
+  // 插入文学快捷符号/分隔符
+  const insertSnippet = (before: string, after = "") => {
+    const el = textareaRef.current;
+    if (!el) return;
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+    const selected = content.slice(start, end);
+    const nextText = content.slice(0, start) + before + selected + after + content.slice(end);
+    updateDraft({ content: nextText });
+    window.requestAnimationFrame(() => {
+      el.focus();
+      const cursor = start + before.length + selected.length;
+      el.setSelectionRange(cursor, cursor);
+    });
+  };
+
+  const handleAddChapter = () => {
+    if (!book) return;
+    const res = addChapterToBook(book.id);
+    if (!res) return;
+    setBook(res.book);
+    setSelectedChapterId(res.chapter.id);
+  };
+
+  const handleCycleStatus = (chapterId: number, current?: ChapterStatus) => {
+    if (!book) return;
+    const order: ChapterStatus[] = ["draft", "revising", "final"];
+    const nextStatus = order[(order.indexOf(current || "draft") + 1) % order.length];
+    const updated = updateChapterContent(book.id, chapterId, { status: nextStatus });
+    if (updated) setBook(updated);
+  };
+
+  const handleCreateSnapshot = () => {
+    if (!book || !currentChapter) return;
+    const updated = saveChapterSnapshot(book.id, currentChapter.id, content, t("手动留存修订快照"));
+    if (updated) setBook(updated);
+  };
+
+  const handleRestoreSnapshot = (restoredText: string) => {
+    if (!book || !currentChapter) return;
+    saveChapterSnapshot(book.id, currentChapter.id, content, t("恢复版本前自动备份"));
+    const updated = updateChapterContent(book.id, currentChapter.id, { content: restoredText });
+    if (updated) setBook(updated);
+  };
+
+  if (!book || !currentChapter) {
+    return (
+      <div className="flex h-screen flex-col items-center justify-center gap-4">
+        <p className="font-serif text-lg">{t("未找到对应作品")}</p>
+        <Button onClick={() => navigate("/")}>{t("返回书架")}</Button>
+      </div>
+    );
+  }
+
+  if (isMobile) {
+    return (
+      <div className="paper-grain flex min-h-screen flex-col items-center justify-center p-6 text-center">
+        <div className="max-w-sm space-y-4 rounded-2xl border border-border bg-card p-8 shadow-md">
+          <div className="flex justify-end"><LanguageSwitch /></div>
+          <h1 className="font-serif text-xl font-semibold">{t("桌面端写作体验更佳")}</h1>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {t("editor.mobile", { title: book.title })}
+          </p>
+          <div className="flex flex-col gap-2 pt-2">
+            <Button onClick={() => navigate(`/read/${book.id}?chapter=${currentChapter.id}`)}>
+              <BookOpen className="h-4 w-4" />
+              {t("前往翻书阅读")}
+            </Button>
+            <Button variant="ghost" onClick={() => navigate("/")}>
+              {t("返回书架")}
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const chapterWords = countChineseWords(content);
+  const readingMins = estimateReadingMinutes(chapterWords);
+
+  return (
+    <div className="flex h-screen flex-col overflow-hidden bg-background">
+      {/* 单层极简沉浸工作台顶栏 */}
+      <header className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border/80 bg-card/85 px-4 backdrop-blur-md">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate("/")}
+            className="gap-1.5 text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            {t("书架")}
+          </Button>
+
+          <span className="h-4 w-px bg-border" />
+
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 text-muted-foreground"
+            onClick={() => setShowSidebar((v) => !v)}
+            title={showSidebar ? t("收起章节目录") : t("展开章节目录")}
+            aria-label={t("切换章节目录")}
+          >
+            {showSidebar ? (
+              <PanelLeftClose className="h-4 w-4" />
+            ) : (
+              <PanelLeftOpen className="h-4 w-4" />
+            )}
+          </Button>
+
+          <div className="hidden min-w-0 items-center gap-2 text-sm lg:flex">
+            <span className="max-w-[180px] truncate font-serif font-semibold text-foreground" title={book.title}>{book.title}</span>
+            <span className="text-muted-foreground">/</span>
+            <span className="max-w-[200px] truncate text-muted-foreground" title={chapterTitle}>{chapterTitle}</span>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1.5">
+          <InsertMenu onInsert={insertSnippet} />
+
+          <Button
+            variant={showPreview ? "secondary" : "ghost"}
+            size="sm"
+            onClick={() => setShowPreview((v) => !v)}
+            className="h-8 gap-1.5 text-xs"
+          >
+            {showPreview ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+            {t("纸书预览")}
+          </Button>
+
+          <Button
+            variant={focusMode ? "secondary" : "ghost"}
+            size="sm"
+            onClick={handleToggleFocus}
+            className="h-8 gap-1.5 text-xs"
+          >
+            {focusMode ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+            {focusMode ? t("退出专注") : t("专注模式")}
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowHistory(true)}
+            className="h-8 gap-1.5 text-xs"
+          >
+            <History className="h-3.5 w-3.5" />
+            {t("版本历史")}
+          </Button>
+
+          <Button
+            size="sm"
+            onClick={() => navigate(`/read/${book.id}?chapter=${currentChapter.id}`)}
+            className="h-8 gap-1.5 text-xs"
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            {t("翻书阅读")}
+          </Button>
+
+          <LanguageSwitch />
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onToggleDark}
+            className="h-8 w-8 rounded-full"
+            aria-label={t("切换明暗主题")}
+          >
+            {dark ? <Sun className="h-4 w-4 text-muted-foreground" /> : <Moon className="h-4 w-4" />}
+          </Button>
+        </div>
+      </header>
+
+      {/* 主体三栏可折叠工作区 */}
+      <div ref={layout.workspaceRef} className="flex min-h-0 flex-1 overflow-hidden">
+        {/* 左侧章节树 */}
+        {showSidebar && (
+          <aside id="editor-chapters" style={{ width: layout.sidebarWidth }} className="flex min-w-0 shrink-0 flex-col border-r border-border/80 bg-card/55">
+            <div className="flex items-center justify-between border-b border-border/60 px-4 py-3">
+              <span className="text-xs font-medium tracking-wider text-muted-foreground">
+                {t("editor.chapterCount", { count: book.chapters.length })}
+              </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 gap-1 px-2 text-xs text-primary"
+                onClick={handleAddChapter}
+              >
+                <Plus className="h-3.5 w-3.5" />
+                {t("新章")}
+              </Button>
+            </div>
+
+            <ul className="flex-1 space-y-1 overflow-y-auto p-3">
+              {book.chapters.map((ch) => {
+                const active = ch.id === currentChapter.id;
+                const words = countChineseWords(ch.content);
+                const status = STATUS_META[ch.status || "draft"];
+
+                return (
+                  <li key={ch.id}>
+                    <div
+                      onClick={() => setSelectedChapterId(ch.id)}
+                      className={`group cursor-pointer rounded-xl border px-3 py-2.5 transition-all ${
+                        active
+                          ? "border-ring/25 bg-[hsl(var(--selection))] shadow-sm"
+                          : "border-transparent hover:border-border/70 hover:bg-card/60"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`truncate font-serif text-sm ${
+                            active ? "font-semibold text-foreground" : "text-foreground/80"
+                          }`}
+                        >
+                          {ch.title}
+                        </span>
+                      </div>
+                      <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
+                        <span>{t("editor.chars", { count: words.toLocaleString() })}</span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleCycleStatus(ch.id, ch.status);
+                          }}
+                          title={t("点击切换稿件状态")}
+                          className="inline-flex items-center gap-1 rounded-full bg-secondary/80 px-2 py-0.5 text-[10px] text-secondary-foreground transition-colors hover:bg-secondary"
+                        >
+                          <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
+                          {t(status.label as MessageKey)}
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="border-t border-border/60 px-4 py-3 text-[11px] text-muted-foreground">
+              {t("全书合计")}{" "}
+              <span className="font-medium text-foreground">
+                {book.chapters
+                  .reduce((sum, c) => sum + countChineseWords(c.content), 0)
+                  .toLocaleString()}
+              </span>{" "}
+              {t("字")}
+            </div>
+          </aside>
+        )}
+
+        {showSidebar && <ResizeHandle label={t('layout.chapters')} controls="editor-chapters"
+          value={layout.sidebarWidth} min={184} max={layout.sidebarMax}
+          onChange={layout.setSidebar} onReset={layout.resetSidebar} />}
+
+        {/* 中间沉浸式稿纸写作区 */}
+        <main id="editor-manuscript" className="paper-grain flex min-w-0 flex-1 flex-col bg-background">
+          <div className="flex-1 overflow-y-auto px-6 py-8 xl:px-10">
+            <div className="mx-auto flex h-full max-w-[680px] flex-col">
+              <input
+                type="text"
+                value={chapterTitle}
+                onChange={(e) => updateDraft({ title: e.target.value })}
+                placeholder={t("输入章节标题…")}
+                className="mb-4 border-b border-border/60 bg-transparent pb-3 font-serif text-2xl font-semibold tracking-wide text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary/60"
+              />
+              <textarea
+                ref={textareaRef}
+                value={content}
+                onChange={(e) => updateDraft({ content: e.target.value })}
+                placeholder={t("在此落笔……段与段之间空一行（双回车），右侧成书排版将自动为你首行缩进并分页。")}
+                className="min-h-[540px] flex-1 resize-none bg-transparent font-serif text-[17px] leading-[2.05] tracking-[0.02em] text-foreground/95 outline-none placeholder:text-muted-foreground/45"
+              />
+            </div>
+          </div>
+
+          {/* 极细底部创作状态栏 */}
+          <footer className="flex min-h-9 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border/70 bg-card/70 px-4 py-2 text-[11px] text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>{t("editor.chapterChars", { count: chapterWords.toLocaleString() })}</span>
+              <span>{t("editor.readingTime", { minutes: readingMins })}</span>
+              <span className="hidden sm:inline">{t("双回车自动分段缩进")}</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+                <Check className="h-3 w-3" />
+                {cloudMode ? (cloudSave.state === "saved" ? t("已保存到云端") : cloudSave.state === "saving" ? t("正在保存到云端…") : t("云端保存失败")) : t("已自动存档")}
+              </span>
+            </div>
+          </footer>
+        </main>
+
+        {layout.previewVisible && <ResizeHandle label={t('layout.manuscript')} controls="editor-manuscript"
+          value={layout.editorWidth} min={layout.editorMin} max={layout.editorMax}
+          onChange={layout.setEditor} onReset={layout.resetEditor} />}
+
+        {/* 右侧自适应缩放的真实纸书排版实时预览 */}
+        {showPreview && (
+          <section
+            style={previewExpanded ? undefined : { width: layout.previewWidth }}
+            className={previewExpanded
+              ? "fixed inset-x-4 bottom-4 top-16 z-40 flex flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl"
+              : "hidden min-w-0 shrink-0 flex-col border-l border-border/80 bg-[hsl(var(--preview))] lg:flex"}
+            aria-label={t("成书排版实时校样")}
+            data-preview-page={previewPageIndex}
+            data-preview-count={currentPreviewPages.length}
+            data-preview-state={previewFlipState}
+          >
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-1 border-b border-border/60 px-3 py-2.5 text-xs text-muted-foreground">
+              <span className="font-medium tracking-wide">{t("成书排版实时校样")}</span>
+              <div className="flex items-center gap-1.5">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8"
+                  onClick={() => setPreviewExpanded((value) => !value)}
+                  aria-label={previewExpanded ? t("收起放大校样") : t("放大校样")}
+                  title={previewExpanded ? t("收起校样 · Esc") : t("放大双页校样")}
+                >
+                  {previewExpanded ? <X className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  disabled={previewPageIndex <= 0 || previewBusy}
+                  onClick={() => previewFlipRef.current?.flipPrev("bottom")}
+                  aria-label={t("预览上一页")}
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                </Button>
+                <span className="min-w-[54px] text-center font-serif">
+                  {currentPreviewPages.length > 0
+                    ? `${previewPageIndex + 1}–${Math.min(previewPageIndex + 2, currentPreviewPages.length)} / ${currentPreviewPages.length}`
+                    : t("排版中…")}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  disabled={previewPageIndex + 2 >= currentPreviewPages.length || previewBusy}
+                  onClick={() => previewFlipRef.current?.flipNext("bottom")}
+                  aria-label={t("预览下一页")}
+                >
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </div>
+
+            <div ref={previewWrapRef} className="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-6">
+              <div
+                className="relative shadow-book"
+                style={{
+                  width: LAYOUT.PAGE_WIDTH * 2 * previewScale,
+                  height: LAYOUT.PAGE_HEIGHT * previewScale,
+                }}
+              >
+                <div
+                  style={{
+                    width: LAYOUT.PAGE_WIDTH * 2,
+                    height: LAYOUT.PAGE_HEIGHT,
+                    transform: `scale(${previewScale})`,
+                    transformOrigin: "top left",
+                  }}
+                >
+                  <BookFrame dualView theme={dark ? "midnight" : "parchment"} isFlipping={previewBusy}>
+                    <FlipBook
+                    key={`${book.id}-${currentChapter.id}`}
+                    ref={previewFlipRef}
+                    width={LAYOUT.PAGE_WIDTH * 2}
+                    height={LAYOUT.PAGE_HEIGHT}
+                    scale={previewScale}
+                    initialPage={previewPageIndex}
+                    isMobile={false}
+                    renderKey={dark ? "midnight" : "parchment"}
+                    onFlip={setPreviewPageIndex}
+                    onStateChange={setPreviewFlipState}
+                  >
+                    {previewSheets}
+                    </FlipBook>
+                  </BookFrame>
+                </div>
+              </div>
+            </div>
+            <p className="shrink-0 border-t border-border/60 px-5 py-3 text-center text-[11px] leading-relaxed text-muted-foreground">
+              {currentPreviewPages.length > 2
+                ? t("按住右页外角向左拖过书脊翻页 · 拖动左页外角可往回翻")
+                : currentPreviewPages.length > 0
+                  ? t("本章已完整摊开，超过两页后即可拖动翻页")
+                  : t("正在排版当前章节…")}
+            </p>
+          </section>
+        )}
+      </div>
+
+      {showHistory && (
+        <HistoryPanel
+          chapterTitle={chapterTitle}
+          currentContent={content}
+          revisions={currentChapter.revisions || []}
+          onRestore={handleRestoreSnapshot}
+          onCreateSnapshot={handleCreateSnapshot}
+          onClose={() => setShowHistory(false)}
+        />
+      )}
+    </div>
+  );
+};

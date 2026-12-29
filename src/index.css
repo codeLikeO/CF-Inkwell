@@ -1,0 +1,176 @@
+:root {
+  color-scheme: light;
+  --background: 240.00 11.11% 96.47%;
+  --foreground: 240.00 3.33% 11.76%;
+  --card: 0.00 0.00% 100.00%;
+  --card-foreground: 240.00 3.33% 11.76%;
+  --primary: 220.00 7.83% 22.55%;
+  --primary-foreground: 0.00 0.00% 100.00%;
+  --secondary: 240.00 7.69% 92.35%;
+  --secondary-foreground: 240.00 4.50% 21.76%;
+  --accent: 240.00 8.00% 90.20%;
+  --accent-foreground: 240.00 3.33% 11.76%;
+  --muted: 240.00 6.25% 93.73%;
+  --muted-foreground: 240.00 3.88% 40.39%;
+  --destructive: 353.79 67.44% 42.16%;
+  --destructive-foreground: 0.00 0.00% 100.00%;
+  --border: 240.00 7.89% 85.10%;
+  --input: 240.00 6.57% 73.14%;
+  --ring: 210.13 100.00% 44.51%;
+  --paper: 0.00 0.00% 98.04%;
+  --paper-foreground: 240.00 2.70% 14.51%;
+  --amber-ink: 240.00 3.70% 42.35%;
+  --preview: 240.00 10.53% 92.55%;
+  --selection: 214.74 57.58% 93.53%;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: 240.00 3.45% 11.37%;
+  --foreground: 240.00 8.57% 93.14%;
+  --card: 240.00 3.61% 16.27%;
+  --card-foreground: 240.00 8.57% 93.14%;
+  --primary: 240.00 5.75% 82.94%;
+  --primary-foreground: 240.00 3.45% 11.37%;
+  --secondary: 240.00 2.80% 20.98%;
+  --secondary-foreground: 240.00 9.43% 89.61%;
+  --accent: 240.00 3.23% 24.31%;
+  --accent-foreground: 240.00 11.11% 96.47%;
+  --muted: 240.00 3.03% 19.41%;
+  --muted-foreground: 240.00 4.94% 68.24%;
+  --destructive: 355.57 100.00% 76.08%;
+  --destructive-foreground: 240.00 3.45% 11.37%;
+  --border: 240.00 2.86% 27.45%;
+  --input: 240.00 3.03% 45.29%;
+  --ring: 214.84 100.00% 69.61%;
+  --paper: 240.00 2.22% 17.65%;
+  --paper-foreground: 240.00 8.20% 88.04%;
+  --amber-ink: 240.00 4.94% 68.24%;
+  --preview: 240.00 2.86% 13.73%;
+  --selection: 214.55 25.58% 25.29%;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Reading chrome follows its own paper appearance, independently of the workspace. */
+.reader-chrome {
+  --ring: 210.18 100% 44.51%;
+}
+.reader-chrome-night {
+  --ring: 214.84 100% 69.61%;
+}
+
+.studio-dialog {
+  max-height: calc(100dvh - 2rem);
+}
+.studio-dialog::backdrop {
+  background: rgb(15 15 18 / 42%);
+  backdrop-filter: blur(5px);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased selection:bg-blue-500/20 dark:selection:bg-blue-400/25;
+  }
+}
+
+/* 细腻纸张纤维噪点纹理（纯 SVG Data URI，零网络请求） */
+.paper-grain {
+  background-image: radial-gradient(rgba(60, 60, 67, 0.018) 1px, transparent 0),
+    radial-gradient(rgba(60, 60, 67, 0.008) 1px, transparent 0);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+}
+
+.dark .paper-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.008) 1px, transparent 0),
+    radial-gradient(rgba(255, 255, 255, 0.004) 1px, transparent 0);
+}
+
+/* 书房桌面氛围纹理 */
+.desk-surface {
+  background-image:
+    radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.18) 0%, transparent 65%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(60, 60, 67, 0.008) 0px,
+      rgba(60, 60, 67, 0.008) 1px,
+      transparent 1px,
+      transparent 28px
+    );
+}
+
+/* 优雅细滚动条 */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.55);
+}
+
+/* 翻书页角微翘提示动效 */
+@keyframes corner-breathe {
+  0%, 100% {
+    transform: scale(1) translate(0, 0);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.08) translate(-2px, -2px);
+    opacity: 0.96;
+  }
+}
+
+.page-curl-hint {
+  animation: corner-breathe 2.6s ease-in-out infinite;
+}
+
+/* page-flip 引擎内部容器渲染平滑度优化 */
+.stf__parent {
+  perspective: 2400px !important;
+}
+
+.stf__block {
+  will-change: transform;
+}
+
+.stf__item {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* 翻页时书脊深度与纸张曲面光影增强 */
+.book-page-left {
+  box-shadow: inset -18px 0 26px -14px rgba(25, 25, 28, 0.16);
+}
+
+.book-page-right {
+  box-shadow: inset 18px 0 26px -14px rgba(25, 25, 28, 0.14);
+}
+
+.paper-night {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.006) 0.6px, transparent 0);
+  background-size: 10px 10px;
+}
+.desk-surface.desk-night {
+  background-image: radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, 0.02), transparent 70%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-curl-hint { animation: none; }
+}
