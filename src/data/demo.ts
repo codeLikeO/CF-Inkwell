@@ -17,6 +17,7 @@ export interface Chapter {
   status?: ChapterStatus;
   updatedAt?: string;
   revisions?: RevisionSnapshot[];
+  revision?: number;
 }
 
 export interface Book {
@@ -31,6 +32,7 @@ export interface Book {
   lastEdited: string;
   coverStyle?: BookCoverStyle;
   chapters: Chapter[];
+  revision?: number;
 }
 
 export const COVER_THEMES: Record<

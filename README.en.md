@@ -143,10 +143,11 @@ Local browser manuscripts and cloud D1 data are separate. Automatic migration an
 
 | Item | Current limit |
 | --- | --- |
-| Library | 100 books |
-| Book size | 1.5 MB including text and snapshots |
-| Revision history | 20 snapshots per chapter |
-| Save request | 8 MB |
+| Library | Limited by D1 database capacity (500 MB on the free plan) |
+| Single chapter | 256 KB of text |
+| Chapter snapshots | Up to 20 per chapter, 1 MB in total |
+| Book size | 20 MB including text and snapshots |
+| Save request | 1 MB |
 
 <details>
 <summary>Login protection and Cloudflare free allowances</summary>
@@ -207,7 +208,7 @@ npm run test:cloud
 npx wrangler deploy --dry-run
 ```
 
-Browser tests use system Chrome by default; alternatively set `CHROME_PATH` or install Playwright Chromium. Cloud tests use temporary local D1 and test credentials, without accessing production. After deploying, use an incognito window to verify anonymous `/api/library` requests return 401, saved books are readable after login in another browser, and signing out restores 401 responses.
+Browser tests use system Chrome by default; alternatively set `CHROME_PATH` or install Playwright Chromium. Cloud tests use temporary local D1 and test credentials, without accessing production. After deploying, use an incognito window to verify anonymous `/api/books` requests return 401, saved books are readable after login in another browser, and signing out restores 401 responses.
 
 </details>
 
@@ -222,6 +223,6 @@ Browser tests use system Chrome by default; alternatively set `CHROME_PATH` or i
 | Page loads but login/save fails | Deploy the complete Worker with the `DB` binding; uploading only `dist` does not provide the API |
 | 401 / 429 | Sign in again for 401; for 429, wait for the current 15-minute rate window to end |
 | Save conflict / 409 | Download current drafts, then reload to check the cloud version |
-| Book size exceeded / 413 | Download a backup; each book including snapshots is limited to 1.5 MB |
+| Book size exceeded / 413 | Split chapters over 256 KB; trim snapshots if a book including snapshots exceeds 20 MB |
 | Local manuscripts missing in the cloud | Local and cloud storage are separate; import is not available yet |
 | Manuscript language unchanged | Language switching translates only the interface; manuscript text stays the same |
