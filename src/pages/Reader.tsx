@@ -14,6 +14,8 @@ import {
   loadReaderPrefs,
   saveReaderPrefs,
 } from "@/lib/storage";
+import { cloudMode, ensureBookLoaded, isBookLoaded } from "@/lib/cloud";
+import type { Book } from "@/data/demo";
 import { ChevronLeft, ChevronRight, Hand } from "lucide-react";
 
 export const Reader = () => {
@@ -23,7 +25,14 @@ export const Reader = () => {
   const [searchParams] = useSearchParams();
   const isMobile = useIsMobile();
 
-  const book = useMemo(() => getBookById(Number(id)), [id]);
+  const bookId = Number(id);
+  const [book, setBook] = useState<Book | undefined>(() => (cloudMode && !isBookLoaded(bookId) ? undefined : getBookById(bookId)));
+  useEffect(() => {
+    if (!cloudMode || isBookLoaded(bookId)) return;
+    let active = true;
+    void ensureBookLoaded(bookId).then(() => { if (active) setBook(getBookById(bookId)); });
+    return () => { active = false; };
+  }, [bookId]);
   const [prefs, setPrefs] = useState(() => ({ ...loadReaderPrefs(), dualView: true }));
   const [showControls, setShowControls] = useState(true);
   const [engineState, setEngineState] = useState("read");

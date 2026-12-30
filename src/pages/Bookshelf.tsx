@@ -6,9 +6,10 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Book, BookCoverStyle, COVER_THEMES } from "@/data/demo";
 import {
+  bookChapterCount,
+  bookWordCount,
   createNewBook,
   estimateReadingMinutes,
-  getBookWordCount,
   loadBooks,
 } from "@/lib/storage";
 import {
@@ -143,12 +144,12 @@ export const Bookshelf = () => {
   }, [books, query, activeGenre]);
 
   const totalWords = useMemo(
-    () => books.reduce((sum, b) => sum + getBookWordCount(b), 0),
+    () => books.reduce((sum, b) => sum + bookWordCount(b), 0),
     [books]
   );
 
   const totalChapters = useMemo(
-    () => books.reduce((sum, b) => sum + b.chapters.length, 0),
+    () => books.reduce((sum, b) => sum + bookChapterCount(b), 0),
     [books]
   );
 
@@ -232,9 +233,9 @@ export const Bookshelf = () => {
                     </span>
                     <span>{t("book.updated", { date: featuredBook.lastEdited })}</span>
                     <span aria-hidden="true">·</span>
-                    <span>{t("book.chapterCount", { count: featuredBook.chapters.length })}</span>
+                    <span>{t("book.chapterCount", { count: bookChapterCount(featuredBook) })}</span>
                     <span aria-hidden="true">·</span>
-                    <span>{t("book.approxChars", { count: getBookWordCount(featuredBook).toLocaleString() })}</span>
+                    <span>{t("book.approxChars", { count: bookWordCount(featuredBook).toLocaleString() })}</span>
                   </div>
 
                   <div>
@@ -365,7 +366,7 @@ export const Bookshelf = () => {
                     <p className="mt-0.5 truncate text-[12px] text-[var(--mac-text-secondary)]" title={book.description}>{book.description}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-[12px] text-[var(--mac-text-secondary)]">
-                    <span>{t("book.stats", { chapters: book.chapters.length, characters: getBookWordCount(book).toLocaleString() })}</span>
+                    <span>{t("book.stats", { chapters: bookChapterCount(book), characters: bookWordCount(book).toLocaleString() })}</span>
                     <span className="rounded-[5px] bg-[var(--mac-accent-soft)] px-2 py-0.5 font-semibold text-[var(--mac-accent-text)]">{book.progress}</span>
                   </div>
                   <div className="flex w-full shrink-0 gap-2 sm:w-auto">
@@ -378,7 +379,7 @@ export const Bookshelf = () => {
           ) : (
             <div data-bookshelf-view="cards" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               {filteredBooks.map((book) => {
-                const words = getBookWordCount(book);
+                const words = bookWordCount(book);
                 const mins = estimateReadingMinutes(words);
                 const pct = parseProgress(book.progress);
 
@@ -407,7 +408,7 @@ export const Bookshelf = () => {
                         </div>
                         <p className="line-clamp-2 text-[13px] leading-relaxed text-[var(--mac-text-secondary)]">{book.description}</p>
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[var(--mac-text-tertiary)]">
-                          <span className="inline-flex items-center gap-1.5"><FileText aria-hidden="true" className="h-3.5 w-3.5" />{t("book.stats", { chapters: book.chapters.length, characters: words.toLocaleString() })}</span>
+                          <span className="inline-flex items-center gap-1.5"><FileText aria-hidden="true" className="h-3.5 w-3.5" />{t("book.stats", { chapters: bookChapterCount(book), characters: words.toLocaleString() })}</span>
                           <span className="inline-flex items-center gap-1.5"><Clock aria-hidden="true" className="h-3.5 w-3.5" />{t("book.readingTime", { minutes: mins })}</span>
                         </div>
                       </div>

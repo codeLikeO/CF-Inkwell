@@ -1,7 +1,7 @@
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { t, useI18n, type MessageKey } from "@/lib/i18n";
-import { cloudMode, cloudSnapshot, subscribeCloud } from "@/lib/cloud";
+import { cloudMode, cloudSnapshot, ensureBookLoaded, isBookLoaded, subscribeCloud } from "@/lib/cloud";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ import { HistoryPanel } from "@/components/HistoryPanel";
 import { PaperPage } from "@/components/PaperPage";
 import { FlipBook, FlipBookHandle } from "@/components/FlipBook";
 import { BookFrame } from "@/components/BookFrame";
-import { ChapterStatus } from "@/data/demo";
+import { ChapterStatus, type Book } from "@/data/demo";
 import { useIsMobile } from "@/lib/hooks";
 import { BookPage, LAYOUT, paginateBook } from "@/lib/pagination";
 import {
@@ -59,7 +59,10 @@ export const Editor = ({ dark }: EditorProps) => {
   const isMobile = useIsMobile();
   const cloudSave = useSyncExternalStore(subscribeCloud, cloudSnapshot);
 
-  const [book, setBook] = useState(() => getBookById(Number(id)));
+  const bookId = Number(id);
+  const needsCloudLoad = cloudMode && !isBookLoaded(bookId);
+  const [book, setBook] = useState<Book | undefined>(() => (needsCloudLoad ? undefined : getBookById(bookId)));
+  const [bookPending, setBookPending] = useState(needsCloudLoad);
   const [selectedChapterId, setSelectedChapterId] = useState<number>(
     () => book?.chapters.find((ch) => ch.id === requestedChapterId)?.id ?? book?.chapters[0]?.id ?? 1
   );
@@ -79,14 +82,26 @@ export const Editor = ({ dark }: EditorProps) => {
   const previewFlipRef = useRef<FlipBookHandle>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // 路由变化时重新加载书目
+  // 路由变化时加载书目；云端模式下未打开过的书先按需拉取正文。
   useEffect(() => {
-    const loaded = getBookById(Number(id));
-    setBook(loaded);
-    if (loaded?.chapters[0]) {
-      setSelectedChapterId(loaded.chapters.find((ch) => ch.id === requestedChapterId)?.id ?? loaded.chapters[0].id);
+    let active = true;
+    const apply = () => {
+      if (!active) return;
+      const loaded = getBookById(bookId);
+      setBook(loaded);
+      if (loaded?.chapters[0]) {
+        setSelectedChapterId(loaded.chapters.find((ch) => ch.id === requestedChapterId)?.id ?? loaded.chapters[0].id);
+      }
+    };
+    if (cloudMode && !isBookLoaded(bookId)) {
+      setBookPending(true);
+      void ensureBookLoaded(bookId).then(apply).finally(() => { if (active) setBookPending(false); });
+    } else {
+      setBookPending(false);
+      apply();
     }
-  }, [id, requestedChapterId]);
+    return () => { active = false; };
+  }, [bookId, requestedChapterId]);
 
   const currentChapter = useMemo(() => {
     if (!book) return undefined;
@@ -242,7 +257,7 @@ export const Editor = ({ dark }: EditorProps) => {
   if (!book || !currentChapter) {
     return (
       <div className="flex h-screen flex-col items-center justify-center gap-4">
-        <p className="font-serif text-lg">{t("未找到对应作品")}</p>
+        <p className="font-serif text-lg">{t(bookPending ? "正在加载稿件…" : "未找到对应作品")}</p>
         <Button onClick={() => navigate("/")}>{t("返回书架")}</Button>
       </div>
     );

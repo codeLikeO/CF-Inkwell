@@ -32,6 +32,15 @@ export function getBookWordCount(book: Book): number {
   return book.chapters.reduce((sum, ch) => sum + countChineseWords(ch.content), 0);
 }
 
+// 云端懒加载模式下，未打开过的书只有服务器统计的数字，没有章节正文。
+export function bookWordCount(book: Book): number {
+  return typeof book.wordCount === "number" ? book.wordCount : getBookWordCount(book);
+}
+
+export function bookChapterCount(book: Book): number {
+  return typeof book.chapterCount === "number" ? book.chapterCount : book.chapters.length;
+}
+
 export function estimateReadingMinutes(wordCount: number): number {
   return Math.max(1, Math.ceil(wordCount / 380));
 }
@@ -87,6 +96,14 @@ export function createNewBook(input: {
 }): Book {
   const books = loadBooks();
   const nextId = books.reduce((max, b) => Math.max(max, b.id), 0) + 1;
+  const firstChapter: Chapter = {
+    id: 1,
+    title: t("第一章：序幕"),
+    status: "draft",
+    updatedAt: t("刚刚"),
+    content: t("提笔写下第一行字，故事便有了呼吸。\n\n在这里开始你的章节正文……"),
+    revisions: [],
+  };
   const newBook: Book = {
     id: nextId,
     title: input.title.trim() || t("未命名手稿"),
@@ -97,16 +114,9 @@ export function createNewBook(input: {
     targetWords: 20000,
     lastEdited: formatToday(),
     coverStyle: input.coverStyle,
-    chapters: [
-      {
-        id: 1,
-        title: t("第一章：序幕"),
-        status: "draft",
-        updatedAt: t("刚刚"),
-        content: t("提笔写下第一行字，故事便有了呼吸。\n\n在这里开始你的章节正文……"),
-        revisions: [],
-      },
-    ],
+    chapters: [firstChapter],
+    wordCount: countChineseWords(firstChapter.content),
+    chapterCount: 1,
   };
   saveBooks([newBook, ...books]);
   return newBook;
@@ -137,6 +147,7 @@ export function updateChapterContent(
       chapters,
       lastEdited: formatToday(),
       progress: `${pct}%`,
+      wordCount: totalWords,
     };
     return updatedBook;
   });
@@ -162,6 +173,8 @@ export function addChapterToBook(bookId: number, title?: string): { book: Book; 
       ...book,
       lastEdited: formatToday(),
       chapters: [...book.chapters, newChapter],
+      chapterCount: book.chapters.length + 1,
+      wordCount: bookWordCount(book),
     };
     result = { book: updated, chapter: newChapter };
     return updated;

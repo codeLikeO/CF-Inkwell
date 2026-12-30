@@ -148,13 +148,14 @@ Local browser manuscripts and cloud D1 data are separate. Automatic migration an
 | Chapter snapshots | Up to 20 per chapter, 1 MB in total |
 | Book size | 20 MB including text and snapshots |
 | Save request | 1 MB |
+| New book | 2 MB request body, up to 50 chapters |
 
 <details>
 <summary>Login protection and Cloudflare free allowances</summary>
 
 - The Worker validates login and data access. D1 stores session-token hashes; account credentials remain in Worker Secrets. Public static assets contain no private manuscripts.
 - Sessions last up to seven days. HTTPS cookies use HttpOnly, Secure, and SameSite=Strict; signing out immediately revokes the session. Writes require the same origin, and API data responses disable caching.
-- Login limits are 10 attempts per IP and 100 globally per 15 minutes. Account privacy is not end-to-end encryption; Cloudflare account administrators can still access the database.
+- Login limits are 10 attempts per IP and 300 globally per 15 minutes; only failed attempts count, and the device used for the last successful login bypasses the global limit so a flood of failures cannot lock it out. Account privacy is not end-to-end encryption; Cloudflare account administrators can still access the database.
 - Version checks prevent old windows from overwriting newer drafts. Refresh or reopen the library for updates from other devices; live collaboration is not supported. Language changes affect the interface only, and counts measure non-whitespace characters.
 
 | Resource | Free allowance (checked 2026-12-03) |

@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 import { t, useI18n } from "@/lib/i18n";
-import { getBookWordCount, loadBooks } from "@/lib/storage";
+import { bookChapterCount, bookWordCount, loadBooks } from "@/lib/storage";
 import type { Book } from "@/data/demo";
 import "./mac-preview.css";
 
@@ -69,9 +69,9 @@ function BookRow({ book }: { book: Book }) {
         <div className="mac-row-meta">
           <span>{book.author}</span>
           <span aria-hidden="true">·</span>
-          <span>{book.chapters.length} 章节</span>
+          <span>{bookChapterCount(book)} 章节</span>
           <span aria-hidden="true">·</span>
-          <span>{getBookWordCount(book).toLocaleString()} 字</span>
+          <span>{bookWordCount(book).toLocaleString()} 字</span>
         </div>
         <div className="mac-progress" aria-label={`创作进度 ${book.progress}`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
           <span style={{ width: `${progress}%` }} />
@@ -164,8 +164,8 @@ export function MacOSStylePreview() {
                 <div className="mac-group-heading"><div><h2 id="preview-overview-title">书房概览</h2><p>今天，先从最近的章节开始。</p></div><span className="mac-group-caption">刚刚同步</span></div>
                 <div className="mac-overview-grid">
                   <div className="mac-overview-card mac-overview-primary"><span className="mac-card-label">进行中的作品</span><strong>{books.length}</strong><span>部手稿</span><div className="mac-card-link">查看全部 <ChevronRight size={14} /></div></div>
-                  <div className="mac-overview-card"><span className="mac-card-label">累计章节</span><strong>{books.reduce((sum, book) => sum + book.chapters.length, 0)}</strong><span>章节内容</span><div className="mac-card-link">最近编辑 <ChevronRight size={14} /></div></div>
-                  <div className="mac-overview-card"><span className="mac-card-label">书房字数</span><strong>{books.reduce((sum, book) => sum + getBookWordCount(book), 0).toLocaleString()}</strong><span>个字符</span><div className="mac-card-link">查看统计 <ChevronRight size={14} /></div></div>
+                  <div className="mac-overview-card"><span className="mac-card-label">累计章节</span><strong>{books.reduce((sum, book) => sum + bookChapterCount(book), 0)}</strong><span>章节内容</span><div className="mac-card-link">最近编辑 <ChevronRight size={14} /></div></div>
+                  <div className="mac-overview-card"><span className="mac-card-label">书房字数</span><strong>{books.reduce((sum, book) => sum + bookWordCount(book), 0).toLocaleString()}</strong><span>个字符</span><div className="mac-card-link">查看统计 <ChevronRight size={14} /></div></div>
                 </div>
               </section>
 

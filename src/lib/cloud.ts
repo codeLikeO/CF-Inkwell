@@ -24,6 +24,12 @@ const bookRevisions = new Map<number, number>();
 const chapterRevisions = new Map<string, number>();
 const chapterKey = (bookId: number, chapterId: number) => `${bookId}:${chapterId}`;
 
+// 登录后只同步书目元数据；正文在打开编辑器/阅读器时才按需拉取。
+// loadedBooks 里的书才参与保存差异计算，占位书不会触发误删。
+const loadedBooks = new Set<number>();
+const pendingLoads = new Map<number, Promise<Book | undefined>>();
+let generation = 0;
+
 let dirty = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let inFlight: Promise<void> | undefined;
@@ -57,6 +63,8 @@ function normalizeBook(raw: any): Book {
     description: raw?.description ?? '',
     progress: raw?.progress ?? '1%',
     lastEdited: raw?.lastEdited ?? '',
+    wordCount: Number(raw?.wordCount ?? 0),
+    chapterCount: Number(raw?.chapterCount ?? chapters.length),
     chapters: chapters.map((chapter: any) => ({
       ...chapter,
       status: chapter?.status ?? 'draft',
@@ -79,12 +87,29 @@ async function fetchBook(id: number): Promise<Book | null> {
   }
 }
 
+function summaryToBook(raw: any): Book {
+  return {
+    ...raw,
+    subtitle: raw?.subtitle ?? '',
+    author: raw?.author ?? '',
+    genre: raw?.genre ?? undefined,
+    description: raw?.description ?? '',
+    progress: raw?.progress ?? '1%',
+    lastEdited: raw?.lastEdited ?? '',
+    wordCount: Number(raw?.wordCount ?? 0),
+    chapterCount: Number(raw?.chapterCount ?? 0),
+    chapters: [],
+  } as Book;
+}
+
 export async function loadCloudLibrary() {
   const data = await api('books');
-  const list: { id: number }[] = Array.isArray(data?.books) ? data.books : [];
-  const loaded = await Promise.all(list.map((entry) => fetchBook(Number(entry.id))));
-  books = loaded.filter((book): book is Book => Boolean(book));
+  const list: any[] = Array.isArray(data?.books) ? data.books : [];
+  generation += 1;
+  pendingLoads.clear();
+  books = list.map(summaryToBook);
   synced = clone(books);
+  loadedBooks.clear();
   bookRevisions.clear();
   chapterRevisions.clear();
   books.forEach(rememberServerBook);
@@ -92,7 +117,39 @@ export async function loadCloudLibrary() {
   emit('saved');
 }
 
+export const isBookLoaded = (id: number) => loadedBooks.has(id);
+
+export function ensureBookLoaded(id: number): Promise<Book | undefined> {
+  if (loadedBooks.has(id)) return Promise.resolve(books.find((book) => book.id === id));
+  const pending = pendingLoads.get(id);
+  if (pending) return pending;
+  const startedAt = generation;
+  const load = (async () => {
+    try {
+      const loaded = await fetchBook(id);
+      if (!loaded || startedAt !== generation) return undefined;
+      loadedBooks.add(id);
+      rememberServerBook(loaded);
+      const index = books.findIndex((book) => book.id === id);
+      books = index >= 0 ? books.map((book, position) => (position === index ? loaded : book)) : [...books, loaded];
+      const syncedIndex = synced.findIndex((book) => book.id === id);
+      synced = syncedIndex >= 0 ? synced.map((book, position) => (position === syncedIndex ? clone(loaded) : book)) : [...synced, clone(loaded)];
+      return loaded;
+    } finally {
+      pendingLoads.delete(id);
+    }
+  })();
+  pendingLoads.set(id, load);
+  return load;
+}
+
+export async function ensureAllBooksLoaded() {
+  await Promise.all(books.map((book) => ensureBookLoaded(book.id).catch(() => undefined)));
+}
+
 export function saveCloudLibrary(next: Book[]) {
+  const known = new Set(books.map((book) => book.id));
+  for (const book of next) if (!known.has(book.id)) loadedBooks.add(book.id);
   books = next;
   dirty = true;
   emit('saving');
@@ -136,6 +193,7 @@ async function syncNext(): Promise<boolean> {
   }
 
   for (const book of books) {
+    if (!loadedBooks.has(book.id)) continue;
     const known = synced.find((entry) => entry.id === book.id);
     if (!known) {
       // 先定格发送内容，请求期间的新输入留给下一轮增量同步。
@@ -149,6 +207,7 @@ async function syncNext(): Promise<boolean> {
         const data = await api('books', { method: 'POST', body: JSON.stringify(body) });
         bookRevisions.set(sentBook.id, Number(data?.revision ?? 0));
         for (const chapter of sentBook.chapters) chapterRevisions.set(chapterKey(sentBook.id, chapter.id), 0);
+        loadedBooks.add(sentBook.id);
         synced.push(sentBook);
       } catch (error) {
         // 上一次创建可能已成功但响应丢失：采纳服务器现状，下一轮按差异继续补更新。
@@ -156,6 +215,7 @@ async function syncNext(): Promise<boolean> {
         const existing = await fetchBook(book.id);
         if (!existing) throw error;
         rememberServerBook(existing);
+        loadedBooks.add(existing.id);
         synced.push(clone(existing));
       }
       return true;
@@ -241,15 +301,21 @@ export async function flushCloud(): Promise<void> {
   try { await inFlight; } finally { inFlight = undefined; }
 }
 
-export function exportDrafts() {
-  const url = URL.createObjectURL(new Blob([JSON.stringify({ app: 'CF-Inkwell', books }, null, 2)], { type: 'application/json' }));
+export async function exportDrafts() {
+  await ensureAllBooksLoaded();
+  const incomplete = books.some((book) => !loadedBooks.has(book.id));
+  const payload = { app: 'CF-Inkwell', exportedAt: new Date().toISOString(), incomplete, books };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
   const a = document.createElement('a'); a.href = url; a.download = `cf-inkwell-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
   URL.revokeObjectURL(url);
 }
 export function clearCloudLibrary() {
   clearTimeout(timer);
+  generation += 1;
+  pendingLoads.clear();
   books = [];
   synced = [];
+  loadedBooks.clear();
   bookRevisions.clear();
   chapterRevisions.clear();
   dirty = false;

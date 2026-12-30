@@ -31,7 +31,8 @@ const MAX_META_BODY = 64 * 1024;
 const MAX_CHAPTER_BODY = 1024 * 1024;
 const MAX_SNAPSHOT_BODY = 1024 * 1024;
 const MAX_CREATE_BODY = 2 * 1024 * 1024;
-const MAX_CREATE_CHAPTERS = 200;
+// 创建请求保持单事务 batch；50 章足以覆盖正常建书，批量导入走逐章接口。
+const MAX_CREATE_CHAPTERS = 50;
 const COVER_STYLES = new Set(['ink', 'forest', 'burgundy', 'indigo', 'ochre']);
 const CHAPTER_STATUSES = new Set(['draft', 'revising', 'final']);
 
@@ -130,12 +131,10 @@ function readSnapshot(body: any) {
   return { id: body.id, label, note, content: body.content };
 }
 
+// book_totals 由迁移里的触发器维护，避免每次保存都扫描全书的正文与快照。
 async function bookBytes(db: D1Database, bookId: number) {
-  const row = await db.prepare(`SELECT
-    COALESCE((SELECT SUM(length(CAST(content AS BLOB))) FROM chapters WHERE book_id = ?), 0) +
-    COALESCE((SELECT SUM(length(CAST(content AS BLOB))) FROM chapter_snapshots WHERE book_id = ?), 0) AS total`)
-    .bind(bookId, bookId).first<{ total: number }>();
-  return Number(row?.total ?? 0);
+  const row = await db.prepare('SELECT bytes FROM book_totals WHERE book_id = ?').bind(bookId).first<{ bytes: number }>();
+  return Number(row?.bytes ?? 0);
 }
 
 function parseId(value: string | undefined): number {
@@ -412,14 +411,19 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     const ipHash = await digest(`${env.SESSION_SECRET}:${request.headers.get('CF-Connecting-IP') || 'local'}`);
     const ipBucket = `${ipHash}:${window}`;
     const globalBucket = `global:${window}`;
-    const counts = await env.DB.batch<{ attempts: number }>([
+    const counts = await env.DB.batch<any>([
       env.DB.prepare('SELECT attempts FROM login_attempts WHERE bucket = ?').bind(ipBucket),
       env.DB.prepare('SELECT attempts FROM login_attempts WHERE bucket = ?').bind(globalBucket),
+      env.DB.prepare('SELECT last_ip_hash AS lastIpHash FROM login_state WHERE id = 1'),
     ]);
     const ipAttempts = Number(counts[0].results[0]?.attempts ?? 0);
     const globalAttempts = Number(counts[1].results[0]?.attempts ?? 0);
+    const lastIpHash = String(counts[2].results[0]?.lastIpHash ?? '');
     const retryAfter = (window + 1) * LOGIN_WINDOW - now();
-    if (ipAttempts >= LOGIN_IP_LIMIT || globalAttempts >= LOGIN_GLOBAL_LIMIT) throw new HTTPError(429, 'RATE_LIMITED', { 'Retry-After': String(retryAfter) });
+    if (ipAttempts >= LOGIN_IP_LIMIT) throw new HTTPError(429, 'RATE_LIMITED', { 'Retry-After': String(retryAfter) });
+    // IP 由 Cloudflare 注入、无法伪造；最近一次成功登录的设备绕过全局桶，
+    // 避免攻击者刷满全局计数把本人锁在门外，其他来源照常受限。
+    if (globalAttempts >= LOGIN_GLOBAL_LIMIT && ipHash !== lastIpHash) throw new HTTPError(429, 'RATE_LIMITED', { 'Retry-After': String(retryAfter) });
 
     const body = await readJSON(request, 4096);
     if (typeof body?.username !== 'string' || typeof body?.password !== 'string' || body.username.length > 200 || body.password.length > 1024) throw new HTTPError(401, 'INVALID_CREDENTIALS');
@@ -437,6 +441,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       throw new HTTPError(401, 'INVALID_CREDENTIALS');
     }
     await env.DB.prepare('DELETE FROM login_attempts WHERE bucket = ?').bind(ipBucket).run();
+    await env.DB.prepare('INSERT INTO login_state (id, last_ip_hash) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET last_ip_hash = excluded.last_ip_hash').bind(ipHash).run();
     ctx.waitUntil(cleanup(env));
     const token = hex(crypto.getRandomValues(new Uint8Array(32)).buffer);
     await env.DB.prepare('INSERT INTO sessions VALUES (?, ?, ?)').bind(await digest(token), now() + sessionDuration, credentialVersion).run();

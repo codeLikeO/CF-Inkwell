@@ -33,6 +33,8 @@ export interface Book {
   coverStyle?: BookCoverStyle;
   chapters: Chapter[];
   revision?: number;
+  wordCount?: number;
+  chapterCount?: number;
 }
 
 export const COVER_THEMES: Record<
