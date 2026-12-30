@@ -20,7 +20,7 @@ export const PAPER_THEME_STYLES: Record<
   parchment: {
     name: "羊皮暖纸",
     swatch: "#f6f5f2",
-    deskBg: "bg-[#e7e7eb]",
+    deskBg: "bg-[#eae6de]",
     pageBg: "#faf9f7",
     text: "#2d2d30",
     muted: "#6b6b73",
@@ -32,7 +32,7 @@ export const PAPER_THEME_STYLES: Record<
   ivory: {
     name: "素雅宣白",
     swatch: "#fafafa",
-    deskBg: "bg-[#e7e7eb]",
+    deskBg: "bg-[#edebe5]",
     pageBg: "#fafafa",
     text: "#242424",
     muted: "#6b6b73",
@@ -44,7 +44,7 @@ export const PAPER_THEME_STYLES: Record<
   sage: {
     name: "护眼竹青",
     swatch: "#e7efe4",
-    deskBg: "bg-[#ccd5c8]",
+    deskBg: "bg-[#ccd2c4]",
     pageBg: "#eef4ea",
     text: "#223026",
     muted: "#596e5e",
@@ -56,7 +56,7 @@ export const PAPER_THEME_STYLES: Record<
   midnight: {
     name: "深夜墨纸",
     swatch: "#2c2c2e",
-    deskBg: "bg-[#1c1c1e]",
+    deskBg: "bg-[#141311]",
     pageBg: "#2c2c2e",
     text: "#dedee3",
     muted: "#aaaab2",

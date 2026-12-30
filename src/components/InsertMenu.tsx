@@ -37,7 +37,7 @@ export function InsertMenu({ onInsert }: { onInsert: (before: string, after?: st
       }}>
       <Quote aria-hidden="true" />{t('editor.insert')}<ChevronDown aria-hidden="true" className="h-3 w-3" />
     </Button>
-    {open && <div id={id} role="menu" aria-label={t('editor.insert')} className="absolute right-0 top-full z-50 mt-2 min-w-60 rounded-xl border border-border bg-card p-1.5 shadow-xl"
+    {open && <div id={id} role="menu" aria-label={t('editor.insert')} className="absolute right-0 top-full z-50 mt-1.5 min-w-56 rounded-[10px] border border-[var(--mac-border-soft)] bg-[var(--mac-panel-raised)] p-1 shadow-[var(--mac-shadow-popover)]"
       onKeyDown={event => {
         const index = items.current.indexOf(document.activeElement as HTMLButtonElement);
         let next: number;
@@ -51,9 +51,9 @@ export function InsertMenu({ onInsert }: { onInsert: (before: string, after?: st
       }}>
       {actions.map((action, index) => <button key={action.before} role="menuitem" type="button" tabIndex={-1}
         ref={element => { items.current[index] = element; }}
-        className="flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-lg px-3 text-left text-sm outline-none hover:bg-accent focus:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-[6px] px-2.5 text-left text-[13px] text-[var(--mac-text)] outline-none hover:bg-[var(--mac-accent)] hover:text-[var(--mac-on-accent)] focus:bg-[var(--mac-accent)] focus:text-[var(--mac-on-accent)] focus-visible:outline-none"
         onClick={() => { setOpen(false); onInsert(action.before, action.after); }}>
-        <action.icon aria-hidden="true" className="h-4 w-4" />{action.label}
+        <action.icon aria-hidden="true" className="h-3.5 w-3.5" />{action.label}
       </button>)}
     </div>}
   </div>;

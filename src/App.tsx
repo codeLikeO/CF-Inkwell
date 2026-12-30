@@ -19,26 +19,32 @@ const Navigation = () => {
   }
 
   return (
-    <header className="sticky top-0 z-40 px-2 pt-2 sm:px-4">
-      <nav aria-label={t("主导航")} className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 rounded-[24px] bg-card/90 px-4 transition-colors sm:px-6">
-        <div className="flex min-w-0 items-center gap-4">
-          <Link to="/" className="flex min-h-11 shrink-0 items-center gap-3 rounded-lg text-foreground focus-visible:outline-none">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Feather aria-hidden="true" className="h-[18px] w-[18px]" />
+    <header className="sticky top-0 z-40 px-3 pt-3">
+      <nav
+        aria-label={t("主导航")}
+        className="mx-auto flex h-[52px] max-w-6xl items-center justify-between gap-4 rounded-[14px] border border-[var(--mac-border-soft)] bg-[color-mix(in_srgb,var(--mac-window)_78%,transparent)] px-3 shadow-[0_1px_2px_rgba(24,24,28,0.06),0_8px_24px_rgba(24,24,28,0.05)] backdrop-blur-2xl backdrop-saturate-150 transition-colors sm:px-4"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <Link
+            to="/"
+            className="flex min-h-9 shrink-0 items-center gap-2.5 rounded-[8px] text-[var(--mac-text)] focus-visible:outline-none"
+          >
+            <span className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-[var(--mac-accent)] text-[var(--mac-on-accent)] shadow-[0_1px_3px_rgba(40,32,20,0.28)]">
+              <Feather aria-hidden="true" className="h-4 w-4" />
             </span>
-            <span className="font-display text-[17px] font-semibold tracking-tight">CF-Inkwell</span>
+            <span className="-tracking-[0.01em] text-[14px] font-semibold">CF-Inkwell</span>
           </Link>
 
-          <span aria-hidden="true" className="hidden h-5 w-px bg-border sm:block" />
-          <span className="hidden items-center gap-2 text-sm text-muted-foreground sm:inline-flex">
-            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+          <span aria-hidden="true" className="hidden h-4 w-px bg-[var(--mac-border-soft)] sm:block" />
+          <span className="hidden items-center gap-1.5 text-[12px] text-[var(--mac-text-secondary)] sm:inline-flex">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--mac-green)]" />
             {cloudMode ? t("私人书房 · 云端存档") : t("本地书房 · 自动存档")}
           </span>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5">
           <ThemeToggle />
-          <LanguageSwitch className="h-11 w-11 rounded-full" />
+          <LanguageSwitch className="h-8 w-8 min-w-8 rounded-[7px]" />
         </div>
       </nav>
     </header>
@@ -49,7 +55,7 @@ const App = () => {
   const { isDark } = useTheme();
 
   return (
-    <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
+    <div className="min-h-screen bg-[var(--mac-canvas)] text-[var(--mac-text)] transition-colors duration-300">
       <BrowserRouter>
         <Navigation />
         <Routes>

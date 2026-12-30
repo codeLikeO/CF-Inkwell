@@ -1,129 +1,202 @@
+/* ============================================================
+   macOS / Apple design system tokens
+   "Ink & paper": warm stone neutrals with an ink-black primary
+   action (light) that flips to warm paper (dark). A muted brass
+   accent replaces system blue entirely.
+   ============================================================ */
 :root {
   color-scheme: light;
-  --background: 270 50% 99%;
-  --foreground: 260 8% 12%;
-  --card: 270 33% 97%;
-  --card-foreground: 260 8% 12%;
-  --primary: 255 30% 52%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 268 50% 92%;
-  --secondary-foreground: 260 24% 18%;
-  --accent: 268 50% 92%;
-  --accent-foreground: 260 24% 18%;
-  --muted: 270 20% 93%;
-  --muted-foreground: 260 8% 30%;
-  --destructive: 4 65% 42%;
+
+  /* Neutral surfaces (warm stone) */
+  --background: 40 18% 94%;
+  --foreground: 36 8% 12%;
+  --card: 45 50% 99%;
+  --card-foreground: 36 8% 12%;
+  --muted: 40 12% 90%;
+  --muted-foreground: 36 6% 42%;
+  --secondary: 40 12% 89%;
+  --secondary-foreground: 36 8% 12%;
+  --accent: 40 12% 89%;
+  --accent-foreground: 36 8% 12%;
+  --border: 40 10% 84%;
+  --input: 40 10% 78%;
+  --paper: 45 50% 99%;
+  --paper-foreground: 36 8% 12%;
+  --amber-ink: 36 6% 42%;
+  --preview: 40 16% 94%;
+  --selection: 40 32% 83%;
+
+  /* System accents */
+  --primary: 36 8% 14%;
+  --primary-foreground: 45 40% 97%;
+  --ring: 36 8% 32%;
+  --destructive: 3 72% 50%;
   --destructive-foreground: 0 0% 100%;
-  --border: 265 14% 85%;
-  --input: 265 15% 55%;
-  --ring: 255 30% 52%;
-  --paper: 270 50% 99%;
-  --paper-foreground: 260 8% 12%;
-  --amber-ink: 280 24% 40%;
-  --preview: 270 24% 95%;
-  --selection: 266 52% 89%;
-  --md-sys-color-primary: #7562ad;
-  --md-sys-color-on-primary: #ffffff;
-  --md-sys-color-primary-container: #e9ddff;
-  --md-sys-color-on-primary-container: #24124f;
-  --md-sys-color-secondary: #655a7d;
+
+  /* macOS semantic surfaces — light */
+  --mac-canvas: #f4f2ee;
+  --mac-window: #faf9f5;
+  --mac-sidebar: rgba(237, 234, 228, 0.86);
+  --mac-panel: #fffefa;
+  --mac-panel-raised: #ffffff;
+  --mac-row-hover: #f0ede7;
+  --mac-row-selected: #ebe6db;
+  --mac-text: #1e1c19;
+  --mac-text-secondary: #6b6761;
+  --mac-text-tertiary: #948f87;
+  --mac-border: rgba(62, 56, 47, 0.16);
+  --mac-border-soft: rgba(62, 56, 47, 0.09);
+  --mac-accent: #26241f;
+  --mac-accent-top: #3b3831;
+  --mac-on-accent: #fbf9f4;
+  --mac-accent-soft: #ece7dc;
+  --mac-accent-text: #7a5a2a;
+  --mac-green: #2f7d43;
+  --mac-red: #d9483d;
+  --mac-yellow: #d9a520;
+  --mac-shadow: 0 18px 42px rgba(46, 40, 32, 0.09), 0 2px 8px rgba(46, 40, 32, 0.06);
+  --mac-shadow-panel: 0 1px 2px rgba(46, 40, 32, 0.06), 0 8px 24px rgba(46, 40, 32, 0.04);
+  --mac-shadow-popover: 0 12px 32px rgba(46, 40, 32, 0.15), 0 2px 6px rgba(46, 40, 32, 0.08);
+  --mac-control-bg: #fffefa;
+  --mac-control-border: rgba(62, 56, 47, 0.2);
+  --mac-control-shadow: 0 1px 2px rgba(46, 40, 32, 0.08);
+
+  /* Material tokens remapped to the ink palette (used by md-* components) */
+  --md-sys-color-primary: #26241f;
+  --md-sys-color-on-primary: #fbf9f4;
+  --md-sys-color-primary-container: #ece7dc;
+  --md-sys-color-on-primary-container: #6d4f24;
+  --md-sys-color-secondary: #6b6761;
   --md-sys-color-on-secondary: #ffffff;
-  --md-sys-color-secondary-container: #eaddff;
-  --md-sys-color-on-secondary-container: #211a30;
-  --md-sys-color-tertiary: #80525d;
+  --md-sys-color-secondary-container: #efece6;
+  --md-sys-color-on-secondary-container: #1e1c19;
+  --md-sys-color-tertiary: #8a6a3c;
   --md-sys-color-on-tertiary: #ffffff;
-  --md-sys-color-tertiary-container: #ffd9e1;
-  --md-sys-color-on-tertiary-container: #32101b;
-  --md-sys-color-error: #b3261e;
+  --md-sys-color-tertiary-container: #f0e8da;
+  --md-sys-color-on-tertiary-container: #5c441f;
+  --md-sys-color-error: #d9483d;
   --md-sys-color-on-error: #ffffff;
-  --md-sys-color-error-container: #f9dedc;
-  --md-sys-color-on-error-container: #410e0b;
-  --md-sys-color-background: #faf7ff;
-  --md-sys-color-on-background: #1d1b20;
-  --md-sys-color-surface: #faf7ff;
-  --md-sys-color-surface-dim: #dcd8e0;
-  --md-sys-color-surface-bright: #faf7ff;
-  --md-sys-color-surface-container-lowest: #ffffff;
-  --md-sys-color-surface-container-low: #f4f0fa;
-  --md-sys-color-surface-container: #eeeaf4;
-  --md-sys-color-surface-container-high: #e8e4ee;
-  --md-sys-color-surface-container-highest: #e2dee8;
-  --md-sys-color-on-surface: #1d1b20;
-  --md-sys-color-surface-variant: #e7e0ec;
-  --md-sys-color-on-surface-variant: #49454f;
-  --md-sys-color-outline: #79747e;
-  --md-sys-color-outline-variant: #cac4d0;
-  --md-sys-color-inverse-surface: #322f35;
-  --md-sys-color-inverse-on-surface: #f5eff7;
-  --md-sys-color-inverse-primary: #cfbaff;
+  --md-sys-color-error-container: #ffe8e5;
+  --md-sys-color-on-error-container: #7d1f18;
+  --md-sys-color-background: #f4f2ee;
+  --md-sys-color-on-background: #1e1c19;
+  --md-sys-color-surface: #f4f2ee;
+  --md-sys-color-surface-dim: #e6e2da;
+  --md-sys-color-surface-bright: #fffefa;
+  --md-sys-color-surface-container-lowest: #fffefa;
+  --md-sys-color-surface-container-low: #faf9f5;
+  --md-sys-color-surface-container: #f1eee8;
+  --md-sys-color-surface-container-high: #ebe7df;
+  --md-sys-color-surface-container-highest: #e4dfd5;
+  --md-sys-color-on-surface: #1e1c19;
+  --md-sys-color-surface-variant: #ece7dc;
+  --md-sys-color-on-surface-variant: #6b6761;
+  --md-sys-color-outline: #948f87;
+  --md-sys-color-outline-variant: #d6d0c4;
+  --md-sys-color-inverse-surface: #2c2a25;
+  --md-sys-color-inverse-on-surface: #f4f2ee;
+  --md-sys-color-inverse-primary: #d6ab72;
   --md-sys-color-scrim: #000000;
-  --md-sys-elevation-level1: 0 1px 2px rgb(35 26 52 / 12%);
-  --md-sys-elevation-level2: 0 2px 4px rgb(35 26 52 / 14%);
-  --md-sys-elevation-level3: 0 4px 8px rgb(35 26 52 / 16%);
+  --md-sys-color-surface-tint: #26241f;
+  --md-sys-elevation-level1: 0 1px 2px rgb(46 40 32 / 8%), 0 4px 12px rgb(46 40 32 / 5%);
+  --md-sys-elevation-level2: 0 2px 6px rgb(46 40 32 / 9%), 0 10px 24px rgb(46 40 32 / 7%);
+  --md-sys-elevation-level3: 0 12px 32px rgb(46 40 32 / 14%), 0 2px 6px rgb(46 40 32 / 8%);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: 270 15% 8%;
-  --foreground: 270 20% 94%;
-  --card: 270 13% 12%;
-  --card-foreground: 270 20% 94%;
-  --primary: 258 100% 87%;
-  --primary-foreground: 260 28% 20%;
-  --secondary: 268 18% 23%;
-  --secondary-foreground: 270 30% 92%;
-  --accent: 268 18% 23%;
-  --accent-foreground: 270 30% 92%;
-  --muted: 270 12% 18%;
-  --muted-foreground: 270 10% 78%;
-  --destructive: 4 75% 80%;
-  --destructive-foreground: 4 45% 18%;
-  --border: 270 8% 28%;
-  --input: 270 10% 60%;
-  --ring: 258 100% 87%;
-  --paper: 270 15% 10%;
-  --paper-foreground: 270 20% 94%;
-  --amber-ink: 280 22% 76%;
-  --preview: 270 12% 10%;
-  --selection: 260 25% 26%;
-  --md-sys-color-primary: #cfbaff;
-  --md-sys-color-on-primary: #381e72;
-  --md-sys-color-primary-container: #4f378b;
-  --md-sys-color-on-primary-container: #e9ddff;
-  --md-sys-color-secondary: #cfc2e8;
-  --md-sys-color-on-secondary: #352d45;
-  --md-sys-color-secondary-container: #4c435c;
-  --md-sys-color-on-secondary-container: #eaddff;
-  --md-sys-color-tertiary: #f0b7c6;
-  --md-sys-color-on-tertiary: #4b2530;
-  --md-sys-color-tertiary-container: #653b47;
-  --md-sys-color-on-tertiary-container: #ffd9e1;
-  --md-sys-color-error: #f2b8b5;
-  --md-sys-color-on-error: #601410;
-  --md-sys-color-error-container: #8c1d18;
-  --md-sys-color-on-error-container: #f9dedc;
-  --md-sys-color-background: #141218;
-  --md-sys-color-on-background: #e6e0e9;
-  --md-sys-color-surface: #141218;
-  --md-sys-color-surface-dim: #141218;
-  --md-sys-color-surface-bright: #3a373e;
-  --md-sys-color-surface-container-lowest: #0f0d13;
-  --md-sys-color-surface-container-low: #1d1a22;
-  --md-sys-color-surface-container: #211e26;
-  --md-sys-color-surface-container-high: #2b2830;
-  --md-sys-color-surface-container-highest: #36323b;
-  --md-sys-color-on-surface: #e6e0e9;
-  --md-sys-color-surface-variant: #49454f;
-  --md-sys-color-on-surface-variant: #cac4d0;
-  --md-sys-color-outline: #948f9a;
-  --md-sys-color-outline-variant: #49454f;
-  --md-sys-color-inverse-surface: #e6e0e9;
-  --md-sys-color-inverse-on-surface: #322f35;
-  --md-sys-color-inverse-primary: #6750a4;
+
+  --background: 40 8% 8%;
+  --foreground: 40 15% 94%;
+  --card: 40 8% 12%;
+  --card-foreground: 40 15% 94%;
+  --muted: 40 8% 16%;
+  --muted-foreground: 40 6% 64%;
+  --secondary: 40 8% 18%;
+  --secondary-foreground: 40 15% 94%;
+  --accent: 40 8% 18%;
+  --accent-foreground: 40 15% 94%;
+  --border: 40 8% 22%;
+  --input: 40 8% 30%;
+  --paper: 40 8% 12%;
+  --paper-foreground: 40 15% 94%;
+  --amber-ink: 40 6% 64%;
+  --preview: 40 8% 6%;
+  --selection: 40 24% 27%;
+
+  --primary: 42 22% 88%;
+  --primary-foreground: 40 10% 10%;
+  --ring: 42 22% 78%;
+  --destructive: 3 90% 68%;
+  --destructive-foreground: 0 0% 100%;
+
+  /* macOS semantic surfaces — dark */
+  --mac-canvas: #141311;
+  --mac-window: #1a1916;
+  --mac-sidebar: rgba(28, 27, 24, 0.9);
+  --mac-panel: #201e1b;
+  --mac-panel-raised: #292723;
+  --mac-row-hover: #2c2a25;
+  --mac-row-selected: #373227;
+  --mac-text: #f2efe9;
+  --mac-text-secondary: #a8a49b;
+  --mac-text-tertiary: #7d7971;
+  --mac-border: rgba(244, 238, 228, 0.13);
+  --mac-border-soft: rgba(244, 238, 228, 0.07);
+  --mac-accent: #e9e3d7;
+  --mac-accent-top: #f8f4ea;
+  --mac-on-accent: #1b1916;
+  --mac-accent-soft: #373127;
+  --mac-accent-text: #d6ab72;
+  --mac-green: #30d158;
+  --mac-red: #ff6259;
+  --mac-yellow: #ffd60a;
+  --mac-shadow: 0 18px 42px rgba(0, 0, 0, 0.36), 0 2px 8px rgba(0, 0, 0, 0.26);
+  --mac-shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.26), 0 8px 24px rgba(0, 0, 0, 0.2);
+  --mac-shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.52), 0 2px 6px rgba(0, 0, 0, 0.36);
+  --mac-control-bg: #2a2723;
+  --mac-control-border: rgba(244, 238, 228, 0.15);
+  --mac-control-shadow: 0 1px 2px rgba(0, 0, 0, 0.36);
+
+  --md-sys-color-primary: #e9e3d7;
+  --md-sys-color-on-primary: #1b1916;
+  --md-sys-color-primary-container: #373127;
+  --md-sys-color-on-primary-container: #e2c391;
+  --md-sys-color-secondary: #a8a49b;
+  --md-sys-color-on-secondary: #141311;
+  --md-sys-color-secondary-container: #292723;
+  --md-sys-color-on-secondary-container: #f2efe9;
+  --md-sys-color-tertiary: #d6ab72;
+  --md-sys-color-on-tertiary: #241a0c;
+  --md-sys-color-tertiary-container: #3a2f1e;
+  --md-sys-color-on-tertiary-container: #eed7b4;
+  --md-sys-color-error: #ff6259;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #5a1a15;
+  --md-sys-color-on-error-container: #ffd9d5;
+  --md-sys-color-background: #141311;
+  --md-sys-color-on-background: #f2efe9;
+  --md-sys-color-surface: #141311;
+  --md-sys-color-surface-dim: #0f0e0c;
+  --md-sys-color-surface-bright: #302d28;
+  --md-sys-color-surface-container-lowest: #171614;
+  --md-sys-color-surface-container-low: #1b1a17;
+  --md-sys-color-surface-container: #211f1c;
+  --md-sys-color-surface-container-high: #292723;
+  --md-sys-color-surface-container-highest: #302d28;
+  --md-sys-color-on-surface: #f2efe9;
+  --md-sys-color-surface-variant: #2c2a25;
+  --md-sys-color-on-surface-variant: #a8a49b;
+  --md-sys-color-outline: #7d7971;
+  --md-sys-color-outline-variant: #46423a;
+  --md-sys-color-inverse-surface: #f2efe9;
+  --md-sys-color-inverse-on-surface: #1e1c19;
+  --md-sys-color-inverse-primary: #26241f;
   --md-sys-color-scrim: #000000;
-  --md-sys-elevation-level1: 0 1px 2px rgb(0 0 0 / 24%);
-  --md-sys-elevation-level2: 0 2px 4px rgb(0 0 0 / 28%);
-  --md-sys-elevation-level3: 0 4px 8px rgb(0 0 0 / 32%);
+  --md-sys-color-surface-tint: #e9e3d7;
+  --md-sys-elevation-level1: 0 1px 2px rgb(0 0 0 / 32%), 0 4px 12px rgb(0 0 0 / 22%);
+  --md-sys-elevation-level2: 0 2px 6px rgb(0 0 0 / 36%), 0 10px 24px rgb(0 0 0 / 26%);
+  --md-sys-elevation-level3: 0 12px 32px rgb(0 0 0 / 44%), 0 2px 6px rgb(0 0 0 / 30%);
 }
 
 @tailwind base;
@@ -131,29 +204,31 @@
 @tailwind utilities;
 
 .reader-chrome {
-  background: color-mix(in srgb, var(--md-sys-color-surface-container) 92%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(145%);
-  backdrop-filter: blur(16px) saturate(145%);
+  background: color-mix(in srgb, var(--mac-window) 82%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--mac-border-soft);
+  box-shadow: var(--mac-shadow-popover);
 }
 
 .reader-chrome-night {
-  background: color-mix(in srgb, var(--md-sys-color-surface-container) 92%, transparent);
+  background: color-mix(in srgb, var(--mac-window) 86%, transparent);
 }
 
 .reader-modal-scrim {
-  background: rgb(0 0 0 / 32%);
+  background: rgb(0 0 0 / 28%);
 }
 
 .studio-dialog {
   max-height: calc(100dvh - 2rem);
-  border-radius: 28px;
-  background: var(--md-sys-color-surface-container-high);
-  box-shadow: var(--md-sys-elevation-level3);
+  border-radius: 14px;
+  background: var(--mac-panel-raised);
+  box-shadow: var(--mac-shadow-popover);
 }
 
 .studio-dialog::backdrop {
-  background: rgb(15 15 18 / 42%);
-  backdrop-filter: blur(5px);
+  background: rgb(15 15 18 / 30%);
+  backdrop-filter: blur(6px);
 }
 
 @layer base {
@@ -162,13 +237,12 @@
   }
 
   html {
-    font-family: "Roboto Flex Variable", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", "Roboto Flex Variable", sans-serif;
     font-optical-sizing: auto;
-  }
-
-  html {
     -webkit-text-size-adjust: 100%;
     font-size: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
@@ -177,8 +251,7 @@
   }
 
   :where(a, button, input, textarea, select, [tabindex]):focus-visible {
-    outline: 3px solid hsl(var(--ring));
-    outline-offset: 2px;
+    outline: none;
   }
 }
 
@@ -199,6 +272,7 @@
 .symbol-light-mode { mask-image: url("/icons/light_mode.svg"); -webkit-mask-image: url("/icons/light_mode.svg"); }
 .symbol-edit-square { mask-image: url("/icons/edit_square.svg"); -webkit-mask-image: url("/icons/edit_square.svg"); }
 
+/* Apple-style state layer: gentle tint instead of ripple */
 .m3-stateful {
   isolation: isolate;
   position: relative;
@@ -212,69 +286,136 @@
   content: "";
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms cubic-bezier(0.2, 0.8, 0.2, 1.15);
+  transition: opacity 140ms ease;
 }
 
-.m3-stateful:hover::before { opacity: 0.08; }
-.m3-stateful:focus-visible::before { opacity: 0.12; }
+.m3-stateful:hover::before { opacity: 0.06; }
+.m3-stateful:focus-visible::before { opacity: 0; }
 .m3-stateful:active::before { opacity: 0.12; }
 
 .m3-tonal-panel {
-  border-color: transparent !important;
-  background: var(--md-sys-color-surface-container-low);
+  border-color: var(--mac-border-soft) !important;
+  background: var(--mac-panel);
+  box-shadow: var(--mac-shadow-panel);
 }
 
 .m3-floating-surface {
-  border-color: transparent !important;
-  background: var(--md-sys-color-surface-container);
-  color: var(--md-sys-color-on-surface);
-  box-shadow: var(--md-sys-elevation-level2);
+  border-color: var(--mac-border-soft) !important;
+  background: var(--mac-panel-raised);
+  color: var(--mac-text);
+  box-shadow: var(--mac-shadow-popover);
 }
 
+/* ---- Material components restyled as macOS controls ---- */
 md-icon-button {
-  --md-icon-button-icon-color: var(--md-sys-color-on-surface-variant);
-  --md-icon-button-hover-icon-color: var(--md-sys-color-on-surface);
-  --md-icon-button-pressed-icon-color: var(--md-sys-color-primary);
-  --md-icon-button-state-layer-shape: 50%;
-  min-width: 44px;
-  min-height: 44px;
+  --md-icon-button-icon-color: var(--mac-text-secondary);
+  --md-icon-button-hover-icon-color: var(--mac-text);
+  --md-icon-button-pressed-icon-color: var(--mac-text);
+  --md-icon-button-hover-state-layer-color: var(--mac-text);
+  --md-icon-button-hover-state-layer-opacity: 0.07;
+  --md-icon-button-pressed-state-layer-opacity: 0.14;
+  --md-icon-button-state-layer-shape: 7px;
+  --md-icon-button-icon-size: 18px;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 7px;
 }
 
 md-filled-button,
 md-outlined-button,
 md-filled-tonal-button,
 md-text-button {
-  --md-filled-button-container-shape: 999px;
-  --md-outlined-button-container-shape: 999px;
-  --md-filled-tonal-button-container-shape: 999px;
-  --md-text-button-container-shape: 999px;
-  --md-filled-button-label-text-font: "Roboto Flex Variable", sans-serif;
-  --md-outlined-button-label-text-font: "Roboto Flex Variable", sans-serif;
-  --md-filled-tonal-button-label-text-font: "Roboto Flex Variable", sans-serif;
-  --md-text-button-label-text-font: "Roboto Flex Variable", sans-serif;
-  --md-filled-button-label-text-weight: 600;
-  --md-outlined-button-label-text-weight: 600;
-  --md-filled-tonal-button-label-text-weight: 600;
-  --md-text-button-label-text-weight: 600;
+  --md-filled-button-container-shape: 8px;
+  --md-outlined-button-container-shape: 8px;
+  --md-filled-tonal-button-container-shape: 8px;
+  --md-text-button-container-shape: 8px;
+  --md-filled-button-label-text-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  --md-outlined-button-label-text-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  --md-filled-tonal-button-label-text-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  --md-text-button-label-text-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  --md-filled-button-label-text-weight: 590;
+  --md-outlined-button-label-text-weight: 590;
+  --md-filled-tonal-button-label-text-weight: 590;
+  --md-text-button-label-text-weight: 590;
+  --md-filled-button-label-text-size: 13px;
+  --md-outlined-button-label-text-size: 13px;
+  --md-filled-tonal-button-label-text-size: 13px;
+  --md-text-button-label-text-size: 13px;
+  --md-filled-button-container-height: 32px;
+  --md-outlined-button-container-height: 32px;
+  --md-filled-tonal-button-container-height: 32px;
+  --md-text-button-container-height: 32px;
+  --md-filled-button-label-text-color: #ffffff;
+  --md-filled-button-hover-label-text-color: #ffffff;
+  --md-filled-button-focus-label-text-color: #ffffff;
+  --md-filled-button-pressed-label-text-color: #ffffff;
+  --md-filled-button-container-color: var(--mac-accent);
+  --md-filled-button-hover-container-color: var(--mac-accent);
+  --md-filled-button-hover-state-layer-color: #ffffff;
+  --md-filled-button-hover-state-layer-opacity: 0.14;
+  --md-filled-button-pressed-state-layer-opacity: 0.22;
+  --md-filled-button-container-elevation: 0;
+  --md-filled-button-hover-container-elevation: 0;
+  --md-filled-button-pressed-container-elevation: 0;
+  --md-filled-button-focus-container-elevation: 0;
+  --md-outlined-button-outline-color: var(--mac-control-border);
+  --md-outlined-button-label-text-color: var(--mac-text);
+  --md-outlined-button-hover-label-text-color: var(--mac-text);
+  --md-outlined-button-focus-label-text-color: var(--mac-text);
+  --md-outlined-button-pressed-label-text-color: var(--mac-text);
+  --md-outlined-button-hover-state-layer-color: var(--mac-text);
+  --md-outlined-button-hover-state-layer-opacity: 0.06;
+  --md-outlined-button-pressed-state-layer-opacity: 0.12;
+  --md-outlined-button-hover-outline-color: var(--mac-control-border);
+  --md-outlined-button-focus-outline-color: var(--mac-accent);
+  --md-outlined-button-pressed-outline-color: var(--mac-control-border);
+  --md-filled-tonal-button-container-color: var(--mac-row-hover);
+  --md-filled-tonal-button-label-text-color: var(--mac-text);
+  --md-filled-tonal-button-hover-label-text-color: var(--mac-text);
+  --md-filled-tonal-button-focus-label-text-color: var(--mac-text);
+  --md-filled-tonal-button-pressed-label-text-color: var(--mac-text);
+  --md-filled-tonal-button-hover-state-layer-color: var(--mac-text);
+  --md-filled-tonal-button-hover-state-layer-opacity: 0.06;
+  --md-filled-tonal-button-pressed-state-layer-opacity: 0.12;
+  --md-filled-tonal-button-hover-container-elevation: 0;
+  --md-filled-tonal-button-pressed-container-elevation: 0;
+  --md-text-button-label-text-color: var(--mac-accent-text);
+  --md-text-button-hover-label-text-color: var(--mac-accent-text);
+  --md-text-button-focus-label-text-color: var(--mac-accent-text);
+  --md-text-button-pressed-label-text-color: var(--mac-accent-text);
+  --md-text-button-hover-state-layer-color: var(--mac-accent);
+  --md-text-button-hover-state-layer-opacity: 0.08;
+  --md-text-button-pressed-state-layer-opacity: 0.14;
+  --md-filled-button-leading-icon-size: 16px;
+  --md-outlined-button-leading-icon-size: 16px;
+  --md-filled-tonal-button-leading-icon-size: 16px;
+  --md-text-button-leading-icon-size: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
 }
 
 md-filled-button.m3-danger-button {
-  --md-filled-button-container-color: var(--md-sys-color-error);
-  --md-filled-button-label-text-color: var(--md-sys-color-on-error);
-  --md-filled-button-hover-label-text-color: var(--md-sys-color-on-error);
-  --md-filled-button-hover-state-layer-color: var(--md-sys-color-on-error);
+  --md-filled-button-container-color: var(--mac-red);
+  --md-filled-button-label-text-color: #ffffff;
+  --md-filled-button-hover-label-text-color: #ffffff;
 }
 
 md-fab {
-  --md-fab-container-color: var(--md-sys-color-primary-container);
-  --md-fab-icon-color: var(--md-sys-color-on-primary-container);
-  --md-fab-label-text-color: var(--md-sys-color-on-primary-container);
-  --md-fab-hover-container-elevation: 3;
-  --md-fab-pressed-container-elevation: 1;
-  --md-fab-container-shape: 20px;
-  --md-fab-label-text-font: "Roboto Flex Variable", sans-serif;
-  --md-fab-label-text-size: 14px;
-  --md-fab-label-text-weight: 600;
+  --md-fab-container-color: var(--mac-accent);
+  --md-fab-icon-color: #ffffff;
+  --md-fab-label-text-color: #ffffff;
+  --md-fab-hover-container-elevation: 2;
+  --md-fab-pressed-container-elevation: 0;
+  --md-fab-container-shape: 14px;
+  --md-fab-label-text-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  --md-fab-label-text-size: 13px;
+  --md-fab-label-text-weight: 590;
+  --md-fab-container-height: 44px;
+}
+
+/* macOS keyboard focus ring */
+:where(button, a, input, textarea, select, [tabindex], md-filled-button, md-outlined-button, md-filled-tonal-button, md-text-button, md-icon-button):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--mac-accent) 38%, transparent);
+  outline-offset: 2px;
 }
 
 .paper-grain {
@@ -304,8 +445,8 @@ html[data-theme="dark"] .paper-grain {
 }
 
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -313,12 +454,16 @@ html[data-theme="dark"] .paper-grain {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--border));
+  background: color-mix(in srgb, var(--mac-text-tertiary) 42%, transparent);
+  border: 2px solid transparent;
+  background-clip: content-box;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground) / 0.55);
+  background: color-mix(in srgb, var(--mac-text-tertiary) 70%, transparent);
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 
 @keyframes corner-breathe {
@@ -362,6 +507,20 @@ html[data-theme="dark"] .paper-grain {
   background-size: 10px 10px;
 }
 
+/* macOS segmented control container helper */
+.mac-segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--mac-row-hover) 80%, transparent);
+  border: 1px solid var(--mac-border-soft);
+}
+
+.mac-segmented > * {
+  border-radius: 7px;
+}
+
 @media (max-width: 639px) {
   button,
   [role="button"] {
@@ -371,13 +530,13 @@ html[data-theme="dark"] .paper-grain {
 
 @media (prefers-reduced-transparency: reduce) {
   .reader-chrome {
-    background: var(--md-sys-color-surface-container);
+    background: var(--mac-window);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 
   .reader-chrome-night {
-    background: var(--md-sys-color-surface-container);
+    background: var(--mac-window);
   }
 
   .studio-dialog::backdrop {
@@ -397,5 +556,28 @@ html[data-theme="dark"] .paper-grain {
 
   .page-curl-hint {
     animation: none;
+  }
+}
+
+/* iOS Safari zooms the page when a focused control has a font
+   size below 16px; force form controls to 16px on phones and
+   lift the smallest type one step for comfortable reading. */
+@media (max-width: 639px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+
+  .text-\[11px\] {
+    font-size: 12px;
+  }
+
+  .text-\[12px\] {
+    font-size: 13.5px;
+  }
+
+  .text-\[13px\] {
+    font-size: 15px;
   }
 }

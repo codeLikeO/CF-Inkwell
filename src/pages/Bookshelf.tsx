@@ -13,8 +13,8 @@ import {
 } from "@/lib/storage";
 import {
   BookOpen,
-  Clock,
   Check,
+  Clock,
   Feather,
   FileText,
   LayoutGrid,
@@ -44,7 +44,7 @@ const BookCoverThumb = ({ book, size = "md" }: BookCoverThumbProps) => {
 
   return (
     <div
-      className={`relative shrink-0 overflow-hidden rounded-r-lg rounded-l-[3px] bg-gradient-to-br ${theme.bg} shadow-md transition-shadow duration-200 group-hover:shadow-lg ${
+      className={`relative shrink-0 overflow-hidden rounded-r-[6px] rounded-l-[3px] bg-gradient-to-br ${theme.bg} shadow-md transition-shadow duration-200 group-hover:shadow-lg ${
         isLarge ? "h-52 w-36" : size === "featured" ? "h-40 w-28" : size === "compact" ? "h-32 w-[90px]" : "h-44 w-[118px]"
       }`}
     >
@@ -64,7 +64,7 @@ const BookCoverThumb = ({ book, size = "md" }: BookCoverThumbProps) => {
 
       {/* 烫金细边框装帧 */}
       <div
-        className={`relative flex h-full flex-col justify-between border ${theme.border} m-2.5 ml-5 rounded-[2px] p-2.5`}
+        className={`relative m-2.5 ml-5 flex h-full flex-col justify-between rounded-[2px] border ${theme.border} p-2.5`}
       >
         <div className="flex items-center justify-between">
           <span className={`line-clamp-1 text-[11px] font-medium uppercase tracking-[0.12em] ${theme.accent}`}>
@@ -174,96 +174,85 @@ export const Bookshelf = () => {
 
   return (
     <div className="min-h-[calc(100dvh-64px)]">
-      <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 md:space-y-10 md:py-10">
-        <header className="flex flex-col gap-5 pb-2 sm:flex-row sm:items-end sm:justify-between md:pb-3">
-          <div className="min-w-0 space-y-2.5">
-            <p className="inline-flex items-center gap-2 text-sm font-medium text-primary">
-              <Feather aria-hidden="true" className="h-4 w-4" />
+      <div className="mx-auto max-w-6xl space-y-7 px-4 py-8 sm:px-6 md:space-y-9 md:py-10">
+        <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0 space-y-2">
+            <p className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--mac-accent-text)]">
+              <Feather aria-hidden="true" className="h-3.5 w-3.5" />
               {t("Personal Literary Desk")}
             </p>
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            <h1 className="text-[34px] font-bold leading-[1.05] tracking-[-0.035em] text-[var(--mac-text)]">
               {t("私人书架与手稿集")}
             </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
+            <p className="max-w-2xl text-[14px] leading-relaxed text-[var(--mac-text-secondary)]">
               {t("安静落笔，即时成书。在纸墨之间打磨每一个章节，并随时以手工翻页的方式审阅你的作品。")}
             </p>
           </div>
 
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:items-end">
-            <Button
-              size="lg"
-              onClick={() => setShowCreateModal(true)}
-              className="hidden w-full sm:inline-flex sm:w-auto"
-            >
+            <Button size="lg" onClick={() => setShowCreateModal(true)} className="w-full sm:w-auto">
               <Plus aria-hidden="true" className="h-4 w-4" />
               {t("新建作品")}
             </Button>
-            <md-fab
-              variant="primary"
-              label={t("新建作品")}
-              aria-label={t("新建作品")}
-              className="self-start sm:hidden"
-              onClick={() => setShowCreateModal(true)}
-            >
-              <span slot="icon" className="material-symbol-icon symbol-edit-square" aria-hidden="true" />
-            </md-fab>
-            <dl className="grid w-full grid-cols-3 divide-x divide-border/70 rounded-2xl bg-[var(--md-sys-color-surface-container)] px-2 py-3 sm:min-w-[360px] sm:px-4">
-              <div className="px-2 text-center">
-                <dt className="text-xs text-muted-foreground">{t("在写作品")}</dt>
-                <dd className="mt-1 text-lg font-semibold tabular-nums">{books.length} <span className="text-xs font-normal">{t("部")}</span></dd>
+            <dl className="grid w-full grid-cols-3 divide-x divide-[var(--mac-border-soft)] overflow-hidden rounded-[12px] border border-[var(--mac-border-soft)] bg-[var(--mac-panel)] px-1 py-2.5 shadow-[var(--mac-shadow-panel)] sm:min-w-[380px]">
+              <div className="px-3 text-center">
+                <dt className="text-[11px] text-[var(--mac-text-secondary)]">{t("在写作品")}</dt>
+                <dd className="mt-1 text-[17px] font-semibold tracking-[-0.02em] tabular-nums text-[var(--mac-text)]">{books.length} <span className="text-[11px] font-normal text-[var(--mac-text-secondary)]">{t("部")}</span></dd>
               </div>
-              <div className="px-2 text-center">
-                <dt className="text-xs text-muted-foreground">{t("累计章节")}</dt>
-                <dd className="mt-1 text-lg font-semibold tabular-nums">{totalChapters} <span className="text-xs font-normal">{t("章")}</span></dd>
+              <div className="px-3 text-center">
+                <dt className="text-[11px] text-[var(--mac-text-secondary)]">{t("累计章节")}</dt>
+                <dd className="mt-1 text-[17px] font-semibold tracking-[-0.02em] tabular-nums text-[var(--mac-text)]">{totalChapters} <span className="text-[11px] font-normal text-[var(--mac-text-secondary)]">{t("章")}</span></dd>
               </div>
-              <div className="px-2 text-center">
-                <dt className="text-xs text-muted-foreground">{t("书房字数")}</dt>
-                <dd className="mt-1 text-lg font-semibold tabular-nums">{totalWords.toLocaleString()}</dd>
+              <div className="px-3 text-center">
+                <dt className="text-[11px] text-[var(--mac-text-secondary)]">{t("书房字数")}</dt>
+                <dd className="mt-1 text-[17px] font-semibold tracking-[-0.02em] tabular-nums text-[var(--mac-text)]">{totalWords.toLocaleString()}</dd>
               </div>
             </dl>
           </div>
         </header>
 
         {featuredBook && (
-          <section data-featured-book aria-labelledby="featured-book-title" className="m3-tonal-panel overflow-hidden rounded-[28px]">
+          <section data-featured-book aria-labelledby="featured-book-title" className="overflow-hidden rounded-[14px] border border-[var(--mac-border-soft)] bg-[var(--mac-panel)] shadow-[var(--mac-shadow-panel)]">
             <div className="grid gap-5 p-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-6 sm:p-6 md:gap-8 md:p-7">
               <button
                 type="button"
                 aria-label={t("纸书阅读") + "：" + featuredBook.title}
                 onClick={() => navigate("/read/" + featuredBook.id)}
-                className="group mx-auto rounded-xl focus-visible:outline-none sm:mx-0"
+                className="group mx-auto rounded-[10px] focus-visible:outline-none sm:mx-0"
               >
                 <BookCoverThumb book={featuredBook} size="featured" />
               </button>
 
               <div className="flex min-w-0 flex-col justify-between gap-5">
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                    <span className="inline-flex min-h-7 items-center gap-1.5 rounded-full bg-accent px-2.5 font-medium text-accent-foreground">
-                      <Feather aria-hidden="true" className="h-3.5 w-3.5" />
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-[var(--mac-text-secondary)]">
+                    <span className="inline-flex min-h-6 items-center gap-1.5 rounded-[6px] bg-[var(--mac-accent-soft)] px-2 font-semibold text-[var(--mac-accent-text)]">
+                      <Feather aria-hidden="true" className="h-3 w-3" />
                       {t("最近伏案写作")}
                     </span>
                     <span>{t("book.updated", { date: featuredBook.lastEdited })}</span>
+                    <span aria-hidden="true">·</span>
                     <span>{t("book.chapterCount", { count: featuredBook.chapters.length })}</span>
+                    <span aria-hidden="true">·</span>
                     <span>{t("book.approxChars", { count: getBookWordCount(featuredBook).toLocaleString() })}</span>
                   </div>
 
                   <div>
-                    <h2 id="featured-book-title" className="break-words font-serif text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                    <h2 id="featured-book-title" className="break-words font-serif text-[24px] font-semibold leading-tight tracking-[-0.02em] text-[var(--mac-text)] sm:text-[28px]">
                       {featuredBook.title}
                     </h2>
-                    {featuredBook.subtitle && <p className="mt-1 font-serif text-base text-muted-foreground">{featuredBook.subtitle}</p>}
+                    {featuredBook.subtitle && <p className="mt-1 font-serif text-[15px] text-[var(--mac-text-secondary)]">{featuredBook.subtitle}</p>}
                   </div>
-                  <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
+                  <p className="max-w-3xl text-[14px] leading-relaxed text-[var(--mac-text-secondary)]">
                     {featuredBook.description}
                   </p>
                 </div>
 
                 <div className="flex flex-col gap-4 pt-4 sm:flex-row sm:items-end sm:justify-between">
                   <div className="w-full max-w-sm space-y-2">
-                    <div className="flex justify-between text-sm text-muted-foreground">
+                    <div className="flex justify-between text-[12px] text-[var(--mac-text-secondary)]">
                       <span>{t("创作进度")}</span>
-                      <span className="font-medium tabular-nums text-foreground">{featuredBook.progress}</span>
+                      <span className="font-medium tabular-nums text-[var(--mac-text)]">{featuredBook.progress}</span>
                     </div>
                     <div
                       role="progressbar"
@@ -271,19 +260,19 @@ export const Bookshelf = () => {
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-valuenow={parseProgress(featuredBook.progress)}
-                      className="h-2 overflow-hidden rounded-full bg-secondary"
+                      className="h-1.5 overflow-hidden rounded-full bg-[var(--mac-row-hover)]"
                     >
-                      <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: String(parseProgress(featuredBook.progress)) + "%" }} />
+                      <div className="h-full rounded-full bg-[var(--mac-accent)] transition-[width] duration-300" style={{ width: String(parseProgress(featuredBook.progress)) + "%" }} />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 sm:flex">
                     <Button onClick={() => navigate("/editor/" + featuredBook.id)}>
-                      <PenLine aria-hidden="true" className="h-4 w-4" />
+                      <PenLine aria-hidden="true" />
                       {t("继续写作")}
                     </Button>
                     <Button variant="outline" onClick={() => navigate("/read/" + featuredBook.id)}>
-                      <BookOpen aria-hidden="true" className="h-4 w-4" />
+                      <BookOpen aria-hidden="true" />
                       {t("翻书审阅")}
                     </Button>
                   </div>
@@ -293,38 +282,52 @@ export const Bookshelf = () => {
           </section>
         )}
 
-        <section aria-labelledby="shelf-heading" className="space-y-5">
+        <section aria-labelledby="shelf-heading" className="space-y-4">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h2 id="shelf-heading" className="text-xl font-semibold tracking-tight">{t("全部作品")}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">{t("shelf.resultCount", { count: filteredBooks.length })}</p>
+                <h2 id="shelf-heading" className="text-[17px] font-semibold tracking-[-0.015em] text-[var(--mac-text)]">{t("全部作品")}</h2>
+                <p className="mt-0.5 text-[12px] text-[var(--mac-text-secondary)]">{t("shelf.resultCount", { count: filteredBooks.length })}</p>
               </div>
               <div className="flex items-center justify-between gap-2 sm:justify-start">
                 <label className="sr-only" htmlFor="book-search">{t("检索书名、作者或简介…")}</label>
-                <div className="relative min-w-0 flex-1 sm:w-72">
-                  <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <div className="relative min-w-0 flex-1 sm:w-64">
+                  <Search aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--mac-text-tertiary)]" />
                   <input
                     id="book-search"
                     type="search"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     placeholder={t("检索书名、作者或简介…")}
-                    className="h-11 w-full rounded-xl border border-input bg-card pl-10 pr-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20"
+                    className="h-8 w-full rounded-[7px] border border-[var(--mac-control-border)] bg-[var(--mac-control-bg)] pl-8 pr-3 text-[13px] text-[var(--mac-text)] shadow-[var(--mac-control-shadow)] outline-none placeholder:text-[var(--mac-text-tertiary)] focus-visible:border-[var(--mac-accent)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--mac-accent)_30%,transparent)]"
                   />
                 </div>
-                <div role="group" aria-label={t("shelf.view")} className="flex shrink-0 rounded-full bg-[var(--md-sys-color-surface-container-high)] p-0.5">
-                  <Button variant={view === "cards" ? "secondary" : "ghost"} size="icon" className="h-11 w-11" aria-label={t("shelf.cards")} title={t("shelf.cards")} aria-pressed={view === "cards"} onClick={() => changeView("cards")}>
-                    <LayoutGrid aria-hidden="true" />
-                  </Button>
-                  <Button variant={view === "list" ? "secondary" : "ghost"} size="icon" className="h-11 w-11" aria-label={t("shelf.list")} title={t("shelf.list")} aria-pressed={view === "list"} onClick={() => changeView("list")}>
-                    <List aria-hidden="true" />
-                  </Button>
+                <div role="group" aria-label={t("shelf.view")} className="mac-segmented shrink-0">
+                  <button
+                    type="button"
+                    aria-label={t("shelf.cards")}
+                    title={t("shelf.cards")}
+                    aria-pressed={view === "cards"}
+                    onClick={() => changeView("cards")}
+                    className={`inline-flex h-7 w-7 items-center justify-center transition-colors ${view === "cards" ? "bg-[var(--mac-panel)] text-[var(--mac-text)] shadow-[0_1px_2px_rgba(24,24,28,0.12)]" : "text-[var(--mac-text-secondary)] hover:text-[var(--mac-text)]"}`}
+                  >
+                    <LayoutGrid aria-hidden="true" className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t("shelf.list")}
+                    title={t("shelf.list")}
+                    aria-pressed={view === "list"}
+                    onClick={() => changeView("list")}
+                    className={`inline-flex h-7 w-7 items-center justify-center transition-colors ${view === "list" ? "bg-[var(--mac-panel)] text-[var(--mac-text)] shadow-[0_1px_2px_rgba(24,24,28,0.12)]" : "text-[var(--mac-text-secondary)] hover:text-[var(--mac-text)]"}`}
+                  >
+                    <List aria-hidden="true" className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               </div>
             </div>
 
-            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+            <div className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
               {genres.map((genre) => {
                 const active = genre === activeGenre;
                 return (
@@ -333,9 +336,11 @@ export const Bookshelf = () => {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setActiveGenre(genre)}
-                    className={active
-                      ? "m3-stateful min-h-11 shrink-0 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors"
-                      : "m3-stateful min-h-11 shrink-0 rounded-full bg-[var(--md-sys-color-surface-container-high)] px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent"}
+                    className={`min-h-8 shrink-0 rounded-[7px] px-3 text-[12px] font-[590] transition-colors ${
+                      active
+                        ? "bg-[var(--mac-accent)] text-[var(--mac-on-accent)] shadow-[0_1px_2px_rgba(0,0,0,0.18)]"
+                        : "text-[var(--mac-text-secondary)] hover:bg-[var(--mac-row-hover)] hover:text-[var(--mac-text)]"
+                    }`}
                   >
                     {genre === "__all__" ? t("全部") : genre}
                   </button>
@@ -345,23 +350,23 @@ export const Bookshelf = () => {
           </div>
 
           {filteredBooks.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-[28px] bg-[var(--md-sys-color-surface-container-low)] px-6 py-16 text-center">
-              <BookOpen aria-hidden="true" className="h-8 w-8 text-muted-foreground" />
-              <p className="mt-4 font-serif text-lg text-foreground">{t("书架上没有找到匹配的手稿")}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{t("尝试更换关键词，或直接新建一部作品开始创作。")}</p>
+            <div className="flex flex-col items-center justify-center rounded-[14px] border border-[var(--mac-border-soft)] bg-[var(--mac-panel)] px-6 py-16 text-center shadow-[var(--mac-shadow-panel)]">
+              <BookOpen aria-hidden="true" className="h-7 w-7 text-[var(--mac-text-tertiary)]" />
+              <p className="mt-4 font-serif text-[16px] text-[var(--mac-text)]">{t("书架上没有找到匹配的手稿")}</p>
+              <p className="mt-1 text-[13px] text-[var(--mac-text-secondary)]">{t("尝试更换关键词，或直接新建一部作品开始创作。")}</p>
             </div>
           ) : view === "list" ? (
-            <div data-bookshelf-view="list" className="m3-tonal-panel overflow-hidden rounded-[28px]">
+            <div data-bookshelf-view="list" className="overflow-hidden rounded-[14px] border border-[var(--mac-border-soft)] bg-[var(--mac-panel)] shadow-[var(--mac-shadow-panel)]">
               {filteredBooks.map((book) => (
-                <article key={book.id} className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3 border-b border-border/70 px-4 py-4 last:border-b-0 sm:px-5 hover:bg-muted/40">
+                <article key={book.id} className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3 border-b border-[var(--mac-border-soft)] px-4 py-3 last:border-b-0 hover:bg-[var(--mac-row-hover)] sm:px-5">
                   <div className="min-w-0 flex-1 basis-48">
-                    <h3 className="truncate font-serif text-lg font-semibold" title={book.title}>{book.title}</h3>
-                    <p className="mt-1 truncate text-sm text-muted-foreground" title={book.author}>{book.author} · {t("book.updated", { date: book.lastEdited })}</p>
-                    <p className="mt-1 truncate text-sm text-muted-foreground" title={book.description}>{book.description}</p>
+                    <h3 className="truncate font-serif text-[15px] font-semibold text-[var(--mac-text)]" title={book.title}>{book.title}</h3>
+                    <p className="mt-0.5 truncate text-[12px] text-[var(--mac-text-secondary)]" title={book.author}>{book.author} · {t("book.updated", { date: book.lastEdited })}</p>
+                    <p className="mt-0.5 truncate text-[12px] text-[var(--mac-text-secondary)]" title={book.description}>{book.description}</p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                  <div className="flex flex-wrap items-center gap-3 text-[12px] text-[var(--mac-text-secondary)]">
                     <span>{t("book.stats", { chapters: book.chapters.length, characters: getBookWordCount(book).toLocaleString() })}</span>
-                    <span className="rounded-md bg-secondary px-2 py-1 text-secondary-foreground">{book.progress}</span>
+                    <span className="rounded-[5px] bg-[var(--mac-accent-soft)] px-2 py-0.5 font-semibold text-[var(--mac-accent-text)]">{book.progress}</span>
                   </div>
                   <div className="flex w-full shrink-0 gap-2 sm:w-auto">
                     <Button size="sm" className="flex-1 sm:flex-none" onClick={() => navigate("/editor/" + book.id)}><PenLine aria-hidden="true" />{t("进入写作")}</Button>
@@ -380,13 +385,13 @@ export const Bookshelf = () => {
                 return (
                   <article
                     key={book.id}
-                    className="m3-stateful group flex min-w-0 flex-col gap-4 rounded-[28px] bg-[var(--md-sys-color-surface-container-low)] p-4 transition-colors hover:bg-[var(--md-sys-color-surface-container)] sm:flex-row sm:gap-5 sm:p-5"
+                    className="group flex min-w-0 flex-col gap-4 rounded-[14px] border border-[var(--mac-border-soft)] bg-[var(--mac-panel)] p-4 shadow-[var(--mac-shadow-panel)] transition-shadow hover:shadow-[var(--mac-shadow-popover)] sm:flex-row sm:gap-5 sm:p-5"
                   >
                     <button
                       type="button"
                       aria-label={t("纸书阅读") + "：" + book.title}
                       onClick={() => navigate("/read/" + book.id)}
-                      className="group/cover mx-auto rounded-xl focus-visible:outline-none sm:mx-0"
+                      className="group/cover mx-auto rounded-[10px] focus-visible:outline-none sm:mx-0"
                     >
                       <BookCoverThumb book={book} size="compact" />
                     </button>
@@ -395,21 +400,21 @@ export const Bookshelf = () => {
                       <div className="space-y-2">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <h3 className="truncate font-serif text-lg font-semibold text-foreground">{book.title}</h3>
-                            <p className="mt-1 text-sm text-muted-foreground">{book.author} · {t("book.updated", { date: book.lastEdited })}</p>
+                            <h3 className="truncate font-serif text-[16px] font-semibold text-[var(--mac-text)]">{book.title}</h3>
+                            <p className="mt-0.5 text-[12px] text-[var(--mac-text-secondary)]">{book.author} · {t("book.updated", { date: book.lastEdited })}</p>
                           </div>
-                          <span className="shrink-0 rounded-lg bg-accent px-2.5 py-1 text-sm font-medium text-accent-foreground">{book.progress}</span>
+                          <span className="shrink-0 rounded-[5px] bg-[var(--mac-accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--mac-accent-text)]">{book.progress}</span>
                         </div>
-                        <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{book.description}</p>
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                          <span className="inline-flex items-center gap-1.5"><FileText aria-hidden="true" className="h-4 w-4" />{t("book.stats", { chapters: book.chapters.length, characters: words.toLocaleString() })}</span>
-                          <span className="inline-flex items-center gap-1.5"><Clock aria-hidden="true" className="h-4 w-4" />{t("book.readingTime", { minutes: mins })}</span>
+                        <p className="line-clamp-2 text-[13px] leading-relaxed text-[var(--mac-text-secondary)]">{book.description}</p>
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[var(--mac-text-tertiary)]">
+                          <span className="inline-flex items-center gap-1.5"><FileText aria-hidden="true" className="h-3.5 w-3.5" />{t("book.stats", { chapters: book.chapters.length, characters: words.toLocaleString() })}</span>
+                          <span className="inline-flex items-center gap-1.5"><Clock aria-hidden="true" className="h-3.5 w-3.5" />{t("book.readingTime", { minutes: mins })}</span>
                         </div>
                       </div>
 
-                      <div className="space-y-3 border-t border-border/80 pt-3">
-                        <div role="progressbar" aria-label={t("创作进度") + "：" + book.title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="h-1.5 overflow-hidden rounded-full bg-secondary">
-                          <div className="h-full rounded-full bg-primary" style={{ width: String(pct) + "%" }} />
+                      <div className="space-y-3 border-t border-[var(--mac-border-soft)] pt-3">
+                        <div role="progressbar" aria-label={t("创作进度") + "：" + book.title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="h-1 overflow-hidden rounded-full bg-[var(--mac-row-hover)]">
+                          <div className="h-full rounded-full bg-[var(--mac-accent)]" style={{ width: String(pct) + "%" }} />
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                           <Button size="sm" onClick={() => navigate("/editor/" + book.id)}><PenLine aria-hidden="true" />{t("进入写作")}</Button>
@@ -428,30 +433,30 @@ export const Bookshelf = () => {
       {showCreateModal && (
         <Dialog labelledBy="create-book-title" describedBy="create-book-description" onClose={() => setShowCreateModal(false)} className="max-w-xl">
           <form onSubmit={handleCreateBook} className="flex max-h-[calc(100dvh-2rem)] flex-col">
-            <header className="flex shrink-0 items-start justify-between gap-4 border-b border-border px-5 py-5 sm:px-6">
+            <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--mac-border-soft)] px-5 py-4 sm:px-6">
               <div>
-                <h2 id="create-book-title" className="text-xl font-semibold tracking-tight">{t("新建作品手稿")}</h2>
-                <p id="create-book-description" className="mt-1 text-sm text-muted-foreground">{t("create.description")}</p>
+                <h2 id="create-book-title" className="text-[16px] font-semibold tracking-[-0.01em] text-[var(--mac-text)]">{t("新建作品手稿")}</h2>
+                <p id="create-book-description" className="mt-1 text-[12px] text-[var(--mac-text-secondary)]">{t("create.description")}</p>
               </div>
               <Button type="button" variant="ghost" size="icon" onClick={() => setShowCreateModal(false)} aria-label={t("关闭弹窗")}><X aria-hidden="true" /></Button>
             </header>
-            <div className="space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
-              <div className="space-y-2">
-                <label htmlFor="book-title" className="text-sm font-medium">{t("作品书名 *")}</label>
-                <input id="book-title" required data-dialog-autofocus maxLength={300} value={title} onChange={(event) => setTitle(event.target.value)} placeholder={t("例如：山海来信")} className="h-11 w-full rounded-xl border border-input bg-background px-4 text-base outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20" />
+            <div className="space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
+              <div className="space-y-1.5">
+                <label htmlFor="book-title" className="text-[12px] font-semibold text-[var(--mac-text)]">{t("作品书名 *")}</label>
+                <input id="book-title" required data-dialog-autofocus maxLength={300} value={title} onChange={(event) => setTitle(event.target.value)} placeholder={t("例如：山海来信")} className="h-9 w-full rounded-[7px] border border-[var(--mac-control-border)] bg-[var(--mac-control-bg)] px-3 text-[13px] text-[var(--mac-text)] shadow-[var(--mac-control-shadow)] outline-none placeholder:text-[var(--mac-text-tertiary)] focus-visible:border-[var(--mac-accent)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--mac-accent)_30%,transparent)]" />
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <label htmlFor="book-subtitle" className="text-sm font-medium">{t("副标题（选填）")}</label>
-                  <input id="book-subtitle" maxLength={300} value={subtitle} onChange={(event) => setSubtitle(event.target.value)} placeholder={t("例如：南方雨季手记")} className="h-11 w-full rounded-xl border border-input bg-background px-4 text-base outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20" />
+                <div className="space-y-1.5">
+                  <label htmlFor="book-subtitle" className="text-[12px] font-semibold text-[var(--mac-text)]">{t("副标题（选填）")}</label>
+                  <input id="book-subtitle" maxLength={300} value={subtitle} onChange={(event) => setSubtitle(event.target.value)} placeholder={t("例如：南方雨季手记")} className="h-9 w-full rounded-[7px] border border-[var(--mac-control-border)] bg-[var(--mac-control-bg)] px-3 text-[13px] text-[var(--mac-text)] shadow-[var(--mac-control-shadow)] outline-none placeholder:text-[var(--mac-text-tertiary)] focus-visible:border-[var(--mac-accent)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--mac-accent)_30%,transparent)]" />
                 </div>
-                <div className="space-y-2">
-                  <label htmlFor="book-author" className="text-sm font-medium">{t("作者署名")}</label>
-                  <input id="book-author" maxLength={200} value={author ?? t("匿名作者")} onChange={(event) => setAuthor(event.target.value)} placeholder={t("笔名")} className="h-11 w-full rounded-xl border border-input bg-background px-4 text-base outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20" />
+                <div className="space-y-1.5">
+                  <label htmlFor="book-author" className="text-[12px] font-semibold text-[var(--mac-text)]">{t("作者署名")}</label>
+                  <input id="book-author" maxLength={200} value={author ?? t("匿名作者")} onChange={(event) => setAuthor(event.target.value)} placeholder={t("笔名")} className="h-9 w-full rounded-[7px] border border-[var(--mac-control-border)] bg-[var(--mac-control-bg)] px-3 text-[13px] text-[var(--mac-text)] shadow-[var(--mac-control-shadow)] outline-none placeholder:text-[var(--mac-text-tertiary)] focus-visible:border-[var(--mac-accent)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--mac-accent)_30%,transparent)]" />
                 </div>
               </div>
               <fieldset className="space-y-2">
-                <legend className="text-sm font-medium">{t("装帧布面色系")}</legend>
+                <legend className="text-[12px] font-semibold text-[var(--mac-text)]">{t("装帧布面色系")}</legend>
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                   {COVER_KEYS.map((key) => {
                     const theme = COVER_THEMES[key];
@@ -459,9 +464,9 @@ export const Bookshelf = () => {
                     return (
                       <button key={key} type="button" aria-pressed={selected} onClick={() => setCoverStyle(key)}
                         className={selected
-                          ? "relative flex min-h-16 flex-col items-center justify-center gap-2 rounded-xl border border-primary bg-accent p-2 text-sm text-accent-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
-                          : "relative flex min-h-16 flex-col items-center justify-center gap-2 rounded-xl border border-border p-2 text-sm text-muted-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"}>
-                        <span aria-hidden="true" className={"h-5 w-8 rounded-sm bg-gradient-to-br " + theme.bg} />
+                          ? "relative flex min-h-16 flex-col items-center justify-center gap-2 rounded-[9px] border border-[var(--mac-accent)] bg-[var(--mac-accent-soft)] p-2 text-[12px] font-medium text-[var(--mac-accent-text)] outline-none transition-colors"
+                          : "relative flex min-h-16 flex-col items-center justify-center gap-2 rounded-[9px] border border-[var(--mac-border)] bg-[var(--mac-panel)] p-2 text-[12px] text-[var(--mac-text-secondary)] outline-none transition-colors hover:bg-[var(--mac-row-hover)]"}>
+                        <span aria-hidden="true" className={"h-5 w-8 rounded-[3px] bg-gradient-to-br " + theme.bg} />
                         {t(theme.name as MessageKey)}
                         {selected && <Check aria-hidden="true" className="absolute right-1.5 top-1.5 h-3 w-3" />}
                       </button>
@@ -469,12 +474,12 @@ export const Bookshelf = () => {
                   })}
                 </div>
               </fieldset>
-              <div className="space-y-2">
-                <label htmlFor="book-description" className="text-sm font-medium">{t("故事导语")}</label>
-                <textarea id="book-description" rows={3} maxLength={10000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder={t("简短写下这部作品的灵感、基调或核心悬念…")} className="w-full resize-y rounded-xl border border-input bg-background px-4 py-3 text-base leading-relaxed outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20" />
+              <div className="space-y-1.5">
+                <label htmlFor="book-description" className="text-[12px] font-semibold text-[var(--mac-text)]">{t("故事导语")}</label>
+                <textarea id="book-description" rows={3} maxLength={10000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder={t("简短写下这部作品的灵感、基调或核心悬念…")} className="w-full resize-y rounded-[7px] border border-[var(--mac-control-border)] bg-[var(--mac-control-bg)] px-3 py-2 text-[13px] leading-relaxed text-[var(--mac-text)] shadow-[var(--mac-control-shadow)] outline-none placeholder:text-[var(--mac-text-tertiary)] focus-visible:border-[var(--mac-accent)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--mac-accent)_30%,transparent)]" />
               </div>
             </div>
-            <footer className="flex shrink-0 justify-end gap-3 border-t border-border bg-muted/30 px-5 py-4 sm:px-6">
+            <footer className="flex shrink-0 justify-end gap-2 border-t border-[var(--mac-border-soft)] bg-[color-mix(in_srgb,var(--mac-row-hover)_45%,transparent)] px-5 py-3 sm:px-6">
               <Button type="button" variant="outline" onClick={() => setShowCreateModal(false)}>{t("取消")}</Button>
               <Button type="submit" disabled={!title.trim()}>{t("创建并开始写作")}</Button>
             </footer>

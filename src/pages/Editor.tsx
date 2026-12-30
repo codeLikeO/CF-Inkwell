@@ -253,8 +253,8 @@ export const Editor = ({ dark }: EditorProps) => {
 
   if (isMobile) {
     return (
-      <div className="flex min-h-[100dvh] flex-col bg-background text-foreground">
-        <header className="sticky top-0 z-30 rounded-b-[24px] bg-[var(--md-sys-color-surface-container-low)]">
+      <div className="flex min-h-[100dvh] flex-col bg-[var(--mac-canvas)] text-[var(--mac-text)]">
+        <header className="sticky top-0 z-30 border-b border-[var(--mac-border-soft)] bg-[var(--mac-window)]">
           <div className="flex min-h-14 items-center gap-2 px-3">
             <Button variant="ghost" size="icon" onClick={() => navigate("/")} aria-label={t("返回书架")}>
               <ArrowLeft aria-hidden="true" />
@@ -300,7 +300,7 @@ export const Editor = ({ dark }: EditorProps) => {
               value={chapterTitle}
               onChange={(event) => updateDraft({ title: event.target.value })}
               placeholder={t("输入章节标题…")}
-              className="mb-4 h-12 rounded-xl border border-border bg-card px-4 font-serif text-lg font-semibold text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20"
+              className="mb-4 h-11 rounded-[8px] border border-[var(--mac-control-border)] bg-[var(--mac-control-bg)] px-3 font-serif text-[18px] font-semibold text-[var(--mac-text)] shadow-[var(--mac-control-shadow)] outline-none focus-visible:border-[var(--mac-accent)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--mac-accent)_30%,transparent)]"
             />
             <label htmlFor="mobile-chapter-body" className="sr-only">{t("章节正文")}</label>
             <textarea
@@ -314,9 +314,9 @@ export const Editor = ({ dark }: EditorProps) => {
           </div>
         </main>
 
-        <footer className="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-[var(--md-sys-color-surface-container-low)] px-4 py-2.5 text-sm text-muted-foreground">
+        <footer className="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[var(--mac-border-soft)] bg-[var(--mac-window)] px-4 py-2.5 text-sm text-muted-foreground">
           <span>{t("editor.chapterChars", { count: chapterWords.toLocaleString() })} · {t("editor.readingTime", { minutes: readingMins })}</span>
-          <span className="inline-flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300" role="status">
+          <span className="inline-flex items-center gap-1.5 text-[var(--mac-green)]" role="status">
             <Check aria-hidden="true" className="h-4 w-4" />
             {cloudMode ? (cloudSave.state === "saved" ? t("已保存到云端") : cloudSave.state === "saving" ? t("正在保存到云端…") : t("云端保存失败")) : t("已自动存档")}
           </span>
@@ -337,9 +337,9 @@ export const Editor = ({ dark }: EditorProps) => {
   }
 
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden bg-background">
+    <div className="flex h-[100dvh] flex-col overflow-hidden bg-[var(--mac-canvas)]">
       {/* 单层极简沉浸工作台顶栏 */}
-      <header className="relative z-30 flex min-h-16 shrink-0 items-center justify-between gap-3 rounded-b-[24px] bg-[var(--md-sys-color-surface-container-low)] px-4">
+      <header className="relative z-30 flex min-h-16 shrink-0 items-center justify-between gap-3 border-b border-[var(--mac-border-soft)] bg-[var(--mac-window)] px-4">
         <div className="flex min-w-0 items-center gap-2.5">
           <Button
             variant="ghost"
@@ -426,8 +426,8 @@ export const Editor = ({ dark }: EditorProps) => {
       <div ref={layout.workspaceRef} className="flex min-h-0 flex-1 overflow-hidden">
         {/* 左侧章节树 */}
         {showSidebar && (
-          <aside id="editor-chapters" style={{ width: layout.sidebarWidth }} className="flex min-w-0 shrink-0 flex-col bg-[var(--md-sys-color-surface-container-low)]">
-            <div className="flex items-center justify-between px-4 py-3">
+          <aside id="editor-chapters" style={{ width: layout.sidebarWidth }} className="flex min-w-0 shrink-0 flex-col border-r border-[var(--mac-border-soft)] bg-[color-mix(in_srgb,var(--mac-sidebar)_70%,var(--mac-window))]">
+            <div className="flex items-center justify-between px-3 py-2.5">
               <span className="text-xs font-medium tracking-wider text-muted-foreground">
                 {t("editor.chapterCount", { count: book.chapters.length })}
               </span>
@@ -450,16 +450,16 @@ export const Editor = ({ dark }: EditorProps) => {
 
                 return (
                   <li key={ch.id}>
-                    <div className={`group rounded-2xl px-3 py-2.5 transition-colors ${active ? "bg-[hsl(var(--selection))]" : "hover:bg-[var(--md-sys-color-surface-container)]"}`}>
+                    <div className={`group rounded-2xl px-3 py-2.5 transition-colors ${active ? "bg-[var(--mac-accent-soft)] text-[var(--mac-accent-text)] ring-1 ring-inset ring-[color-mix(in_srgb,var(--mac-accent)_28%,transparent)]" : "hover:bg-[var(--mac-row-hover)]"}`}>
                       <button
                         type="button"
                         onClick={() => setSelectedChapterId(ch.id)}
                         aria-current={active ? "page" : undefined}
-                        className={`min-h-11 w-full truncate text-left font-serif text-sm focus-visible:outline-none ${active ? "font-semibold text-foreground" : "text-foreground/80"}`}
+                        className={`min-h-11 w-full truncate text-left font-serif text-sm focus-visible:outline-none ${active ? "font-semibold text-[var(--mac-accent-text)]" : "text-[var(--mac-text)]"}`}
                       >
                         {ch.title}
                       </button>
-                      <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
+                      <div className={`mt-1.5 flex items-center justify-between text-[11px] ${active ? "text-[color-mix(in_srgb,var(--mac-accent-text)_72%,transparent)]" : "text-[var(--mac-text-tertiary)]"}`}>
                         <span>{t("editor.chars", { count: words.toLocaleString() })}</span>
                         <button
                           type="button"
@@ -468,7 +468,7 @@ export const Editor = ({ dark }: EditorProps) => {
                             handleCycleStatus(ch.id, ch.status);
                           }}
                           title={t("点击切换稿件状态")}
-                          className="inline-flex min-h-8 items-center gap-1 rounded-full bg-secondary/80 px-2 text-xs text-secondary-foreground transition-colors hover:bg-secondary"
+                          className={`inline-flex min-h-7 items-center gap-1 rounded-[5px] px-1.5 text-[11px] transition-colors ${active ? "bg-[color-mix(in_srgb,var(--mac-accent)_14%,transparent)] text-[var(--mac-accent-text)]" : "bg-[var(--mac-row-hover)] text-[var(--mac-text-secondary)] hover:text-[var(--mac-text)]"}`}
                         >
                           <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
                           {t(status.label as MessageKey)}
@@ -497,7 +497,7 @@ export const Editor = ({ dark }: EditorProps) => {
           onChange={layout.setSidebar} onReset={layout.resetSidebar} />}
 
         {/* 中间沉浸式稿纸写作区 */}
-        <main id="editor-manuscript" className="paper-grain flex min-w-0 flex-1 flex-col bg-background">
+        <main id="editor-manuscript" className="flex min-w-0 flex-1 flex-col bg-[var(--mac-panel)]">
           <div className="flex-1 overflow-y-auto px-6 py-8 xl:px-10">
             <div className="mx-auto flex h-full max-w-[680px] flex-col">
               <label htmlFor="desktop-chapter-title" className="sr-only">{t("章节标题")}</label>
@@ -507,7 +507,7 @@ export const Editor = ({ dark }: EditorProps) => {
                 value={chapterTitle}
                 onChange={(e) => updateDraft({ title: e.target.value })}
                 placeholder={t("输入章节标题…")}
-                className="mb-4 min-h-12 border-b border-border/60 bg-transparent pb-3 font-serif text-2xl font-semibold tracking-tight text-foreground outline-none placeholder:text-muted-foreground/70 focus-visible:border-primary"
+                className="mb-4 min-h-12 border-b border-[var(--mac-border-soft)] bg-transparent pb-3 font-serif text-[26px] font-semibold tracking-[-0.02em] text-[var(--mac-text)] outline-none placeholder:text-[var(--mac-text-tertiary)] focus-visible:border-[var(--mac-accent)]"
               />
               <label htmlFor="desktop-chapter-body" className="sr-only">{t("章节正文")}</label>
               <textarea
@@ -516,20 +516,20 @@ export const Editor = ({ dark }: EditorProps) => {
                 value={content}
                 onChange={(e) => updateDraft({ content: e.target.value })}
                 placeholder={t("在此落笔……段与段之间空一行（双回车），右侧成书排版将自动为你首行缩进并分页。")}
-                className="min-h-[540px] flex-1 resize-none bg-transparent font-serif text-[1.0625rem] leading-[1.85] text-foreground outline-none placeholder:text-muted-foreground/70 focus-visible:ring-0"
+                className="min-h-[540px] flex-1 resize-none bg-transparent font-serif text-[17px] leading-[1.85] text-[var(--mac-text)] outline-none placeholder:text-[var(--mac-text-tertiary)] focus-visible:outline-none"
               />
             </div>
           </div>
 
           {/* 极细底部创作状态栏 */}
-          <footer className="flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border/70 bg-card px-4 py-2 text-xs text-muted-foreground">
+          <footer className="flex min-h-9 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[var(--mac-border-soft)] bg-[var(--mac-window)] px-4 py-1.5 text-[11px] text-[var(--mac-text-secondary)]">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span>{t("editor.chapterChars", { count: chapterWords.toLocaleString() })}</span>
               <span>{t("editor.readingTime", { minutes: readingMins })}</span>
               <span className="hidden sm:inline">{t("双回车自动分段缩进")}</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+              <span className="inline-flex items-center gap-1 text-[var(--mac-green)]">
                 <Check className="h-3 w-3" />
                 {cloudMode ? (cloudSave.state === "saved" ? t("已保存到云端") : cloudSave.state === "saving" ? t("正在保存到云端…") : t("云端保存失败")) : t("已自动存档")}
               </span>
@@ -546,14 +546,14 @@ export const Editor = ({ dark }: EditorProps) => {
           <section
             style={previewExpanded ? undefined : { width: layout.previewWidth }}
             className={previewExpanded
-              ? "fixed inset-x-4 bottom-4 top-16 z-40 flex flex-col overflow-hidden rounded-[28px] bg-[hsl(var(--preview))] shadow-[var(--md-sys-elevation-level3)]"
-              : "hidden min-w-0 shrink-0 flex-col bg-[hsl(var(--preview))] lg:flex"}
+              ? "fixed inset-x-4 bottom-4 top-16 z-40 flex flex-col overflow-hidden rounded-[28px] bg-[var(--mac-canvas)] shadow-[var(--mac-shadow-popover)]"
+              : "hidden min-w-0 shrink-0 flex-col border-l border-[var(--mac-border-soft)] bg-[var(--mac-canvas)] lg:flex"}
             aria-label={t("成书排版实时校样")}
             data-preview-page={previewPageIndex}
             data-preview-count={currentPreviewPages.length}
             data-preview-state={previewFlipState}
           >
-            <div className="flex shrink-0 flex-wrap items-center justify-between gap-1 border-b border-border/60 px-3 py-2.5 text-xs text-muted-foreground">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-1 border-b border-[var(--mac-border-soft)] px-3 py-2 text-[11px] text-[var(--mac-text-secondary)]">
               <span className="font-medium tracking-wide">{t("成书排版实时校样")}</span>
               <div className="flex items-center gap-1.5">
                 <Button
@@ -629,7 +629,7 @@ export const Editor = ({ dark }: EditorProps) => {
                 </div>
               </div>
             </div>
-            <p className="shrink-0 border-t border-border/60 px-5 py-3 text-center text-xs leading-relaxed text-muted-foreground">
+            <p className="shrink-0 border-t border-[var(--mac-border-soft)] px-5 py-2.5 text-center text-[11px] leading-relaxed text-[var(--mac-text-tertiary)]">
               {currentPreviewPages.length > 2
                 ? t("按住右页外角向左拖过书脊翻页 · 拖动左页外角可往回翻")
                 : currentPreviewPages.length > 0

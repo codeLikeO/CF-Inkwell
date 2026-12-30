@@ -95,7 +95,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
       {/* 顶部悬浮毛玻璃导航条 */}
       <header
         onClick={(e) => e.stopPropagation()}
-        className={`pointer-events-auto fixed top-0 left-0 right-0 z-40 flex min-h-16 items-center justify-between rounded-b-[28px] px-2 transition-all duration-300 sm:px-4 md:px-6 ${surfaceClass} ${
+        className={`pointer-events-auto fixed left-1/2 top-2 z-40 flex min-h-[48px] w-[calc(100%-16px)] max-w-5xl -translate-x-1/2 items-center justify-between rounded-[14px] px-2.5 transition-all duration-300 sm:px-3 ${surfaceClass} ${
           visible || showTOC || showSettings
             ? "translate-y-0 opacity-100"
             : "-translate-y-full opacity-0 pointer-events-none"
@@ -127,7 +127,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
               variant="ghost"
               size="sm"
               onClick={onEdit}
-              className="gap-1.5 text-xs text-current hover:bg-current/10"
+              className="gap-1.5 text-[12px] text-current hover:bg-current/10"
               title={t("回到编辑器修改本章")}
             >
               <PenLine className="h-3.5 w-3.5" />
@@ -141,7 +141,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
             onClick={onToggleSound}
             aria-label={soundEnabled ? t("关闭翻纸音效") : t("开启翻纸音效")}
             title={soundEnabled ? t("翻纸声：开") : t("翻纸声：关")}
-            className="h-11 w-11 text-current hover:bg-current/10"
+            className="h-8 w-8 min-w-8 text-current hover:bg-current/10"
           >
             {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4 opacity-55" />}
           </Button>
@@ -153,7 +153,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
               onClick={onToggleFullscreen}
               aria-label={isFullscreen ? t("退出全屏") : t("全屏阅读")}
               title={isFullscreen ? t("退出全屏") : t("全屏阅读")}
-              className="h-11 w-11 text-current hover:bg-current/10"
+              className="h-8 w-8 min-w-8 text-current hover:bg-current/10"
             >
               {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
             </Button>
@@ -168,7 +168,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
             }}
             aria-label={t("目录")}
             title={t("章节目录")}
-            className="h-11 w-11 text-current hover:bg-current/10"
+            className="h-8 w-8 min-w-8 text-current hover:bg-current/10"
           >
             <List className="h-4 w-4" />
           </Button>
@@ -182,7 +182,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
             }}
             aria-label={t("阅读设置")}
             title={t("版式与纸张设置")}
-            className="h-11 w-11 text-current hover:bg-current/10"
+            className="h-8 w-8 min-w-8 text-current hover:bg-current/10"
           >
             <Settings2 className="h-4 w-4" />
           </Button>
@@ -192,7 +192,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
       {/* 底部悬浮翻页控制胶囊 + 进度滑块 */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`pointer-events-auto fixed bottom-[calc(env(safe-area-inset-bottom)+12px)] left-1/2 z-40 w-[calc(100%-24px)] max-w-xl -translate-x-1/2 rounded-[28px] px-2 py-2.5 transition-all duration-300 sm:px-4 ${surfaceClass} ${
+        className={`pointer-events-auto fixed bottom-[calc(env(safe-area-inset-bottom)+12px)] left-1/2 z-40 w-[calc(100%-24px)] max-w-xl -translate-x-1/2 rounded-[14px] px-2 py-2 transition-all duration-300 sm:px-3 ${surfaceClass} ${
           visible || showTOC || showSettings
             ? "translate-y-0 opacity-100"
             : "translate-y-6 opacity-0 pointer-events-none"
@@ -205,7 +205,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
             onClick={onPrev}
             disabled={currentPage <= 0}
             aria-label={t("上一页")}
-            className="h-11 w-11 shrink-0 rounded-full text-current hover:bg-current/10"
+            className="h-8 w-8 min-w-8 shrink-0 rounded-[7px] text-current hover:bg-current/10"
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
@@ -218,7 +218,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
               value={Math.min(currentPage, Math.max(0, totalPages - 1))}
               onChange={(e) => onTurnToPage(Number(e.target.value))}
               aria-label={t("阅读页码进度")}
-              className="h-11 w-full cursor-pointer appearance-none rounded-full bg-transparent accent-[hsl(var(--ring))]"
+              className="h-8 w-full cursor-pointer appearance-none rounded-full bg-transparent accent-[var(--mac-accent)]"
             />
             <div className="flex items-center justify-between text-xs opacity-80">
               <span className="truncate font-serif">
@@ -234,7 +234,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
             onClick={onNext}
             disabled={currentPage + (dualView ? 2 : 1) >= totalPages}
             aria-label={t("下一页")}
-            className="h-11 w-11 shrink-0 rounded-full text-current hover:bg-current/10"
+            className="h-8 w-8 min-w-8 shrink-0 rounded-[7px] text-current hover:bg-current/10"
           >
             <ChevronRight className="h-4 w-4" />
           </Button>
@@ -250,10 +250,10 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
           onClick={() => setShowTOC(false)}
         >
           <aside
-            className={`flex h-full w-80 max-w-[85vw] flex-col rounded-r-[28px] bg-[var(--md-sys-color-surface-container)] text-foreground shadow-[var(--md-sys-elevation-level3)] animate-in slide-in-from-left duration-200`}
+            className={`flex h-full w-80 max-w-[85vw] flex-col rounded-r-[14px] border-r border-[var(--mac-border-soft)] bg-[var(--mac-panel-raised)] text-[var(--mac-text)] shadow-[var(--mac-shadow-popover)] animate-in slide-in-from-left duration-200`}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-current/10 px-5 py-4">
+            <div className="flex items-center justify-between border-b border-[var(--mac-border-soft)] px-4 py-3">
               <div className="flex items-center gap-2">
                 <BookOpen className="h-4 w-4 opacity-70" />
                 <h2 className="font-serif text-base font-semibold">{t("本书目录")}</h2>
@@ -262,14 +262,14 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
                 variant="ghost"
                 size="icon"
                 onClick={() => setShowTOC(false)}
-                className="h-11 w-11 text-current"
+                className="h-8 w-8 min-w-8 text-current"
                 aria-label={t("关闭目录")}
               >
                 <X className="h-4 w-4" />
               </Button>
             </div>
 
-            <div className="flex-1 space-y-1 overflow-y-auto p-3">
+            <div className="flex-1 space-y-0.5 overflow-y-auto p-2">
               {chapters.map((ch, idx) => {
                 const nextStart = chapters[idx + 1]?.startPage ?? totalPages;
                 const isCurrent =
@@ -283,13 +283,13 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
                       if (ch.startPage >= 0) onTurnToPage(ch.startPage);
                       setShowTOC(false);
                     }}
-                    className={`flex min-h-11 w-full items-center justify-between rounded-xl px-3.5 py-2 text-left transition-colors ${
+                    className={`flex min-h-9 w-full items-center justify-between rounded-[7px] px-2.5 py-1.5 text-left transition-colors ${
                       isCurrent
-                        ? "bg-current/10 font-semibold text-current"
-                        : "hover:bg-current/5"
+                        ? "bg-[var(--mac-accent)] font-semibold text-[var(--mac-on-accent)]"
+                        : "text-[var(--mac-text)] hover:bg-[var(--mac-row-hover)]"
                     }`}
                   >
-                    <span className="truncate font-serif text-sm">{ch.title}</span>
+                    <span className="truncate font-serif text-[13px]">{ch.title}</span>
                     <span className="ml-3 shrink-0 text-xs opacity-55">
                       P.{Math.max(1, ch.startPage + 1)}
                     </span>
@@ -307,16 +307,16 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
           onClick={(e) => e.stopPropagation()}
           role="dialog"
           aria-label={t("阅读设置")}
-          className={`fixed top-16 right-4 z-50 w-80 max-w-[calc(100vw-32px)] rounded-[28px] bg-[var(--md-sys-color-surface-container-high)] p-5 text-foreground shadow-[var(--md-sys-elevation-level3)] animate-in fade-in zoom-in-95 duration-150 md:right-6`}
+          className={`fixed right-3 top-[64px] z-50 w-80 max-w-[calc(100vw-24px)] rounded-[14px] border border-[var(--mac-border-soft)] bg-[var(--mac-panel-raised)] p-4 text-[var(--mac-text)] shadow-[var(--mac-shadow-popover)] animate-in fade-in zoom-in-95 duration-150 md:right-5`}
         >
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-serif text-sm font-semibold">{t("纸张与版式设置")}</h2>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-[14px] font-semibold">{t("纸张与版式设置")}</h2>
             <div className="flex items-center">
               {isMobile && <ThemeToggle />}
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-11 w-11 text-current"
+                className="h-8 w-8 min-w-8 text-current"
                 onClick={() => setShowSettings(false)}
                 aria-label={t("关闭设置")}
               >
@@ -340,8 +340,8 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
                       onClick={() => onChangePaperTheme(paper)}
                       className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-sm transition-colors ${
                         active
-                          ? "border-[hsl(var(--ring))]/60 bg-[hsl(var(--ring))]/10 font-medium"
-                          : "border-current/15 hover:border-current/35"
+                          ? "border-[var(--mac-accent)] bg-[var(--mac-accent-soft)] font-medium text-[var(--mac-accent-text)]"
+                          : "border-[var(--mac-border)] hover:bg-[var(--mac-row-hover)]"
                       }`}
                     >
                       <span
@@ -358,7 +358,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
             {/* 字号与疏密 */}
             <div className="space-y-2">
               <div className="text-xs opacity-70">{t("版心字号")}</div>
-              <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-current/15 p-1">
+              <div className="grid grid-cols-3 gap-1.5 rounded-[9px] border border-[var(--mac-border)] p-1">
                 {FONT_SCALES.map((opt) => {
                   const active = Math.abs(fontScale - opt.value) < 0.01;
                   return (
@@ -389,8 +389,8 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
                     onClick={() => !dualView && onToggleDualView()}
                     className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs transition-all ${
                       dualView
-                        ? "border-[hsl(var(--ring))]/60 bg-[hsl(var(--ring))]/10 font-medium"
-                        : "border-current/15 opacity-75 hover:opacity-100"
+                        ? "border-[var(--mac-accent)] bg-[var(--mac-accent-soft)] font-medium text-[var(--mac-accent-text)]"
+                        : "border-[var(--mac-border)] opacity-75 hover:bg-[var(--mac-row-hover)] hover:opacity-100"
                     }`}
                   >
                     <Columns2 className="h-3.5 w-3.5" />
@@ -401,8 +401,8 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
                     onClick={() => dualView && onToggleDualView()}
                     className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs transition-all ${
                       !dualView
-                        ? "border-[hsl(var(--ring))]/60 bg-[hsl(var(--ring))]/10 font-medium"
-                        : "border-current/15 opacity-75 hover:opacity-100"
+                        ? "border-[var(--mac-accent)] bg-[var(--mac-accent-soft)] font-medium text-[var(--mac-accent-text)]"
+                        : "border-[var(--mac-border)] opacity-75 hover:bg-[var(--mac-row-hover)] hover:opacity-100"
                     }`}
                   >
                     <Square className="h-3.5 w-3.5" />
@@ -412,7 +412,7 @@ export const ReaderControls: React.FC<ReaderControlsProps> = ({
               </div>
             )}
 
-            <p className="border-t border-current/10 pt-3 text-[11px] leading-relaxed opacity-70">
+            <p className="border-t border-[var(--mac-border-soft)] pt-3 text-[11px] leading-relaxed text-[var(--mac-text-tertiary)]">
               {t("提示：按住书页四角向内拖动可模拟手工卷页；亦可使用键盘 ← / → 或点击页角翻页。")}
             </p>
           </div>

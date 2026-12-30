@@ -40,7 +40,7 @@ export function ResizeHandle({ label, controls, value, min, max, onChange, onRes
       aria-valuemin={Math.round(min)} aria-valuemax={Math.round(max)} aria-valuenow={Math.round(value)}
       aria-valuetext={t('layout.width', { width: Math.round(value) })}
       title={t('layout.resizeHint')}
-      className={`group flex h-full w-2 touch-none cursor-col-resize select-none items-center justify-center outline-none transition-colors focus-visible:bg-ring/20 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${dragging ? 'bg-ring/20' : 'bg-card/40 hover:bg-ring/15'}`}
+      className={`group flex h-full w-1.5 touch-none cursor-col-resize select-none items-center justify-center outline-none transition-colors focus-visible:bg-[color-mix(in_srgb,var(--mac-accent)_20%,transparent)] ${dragging ? 'bg-[color-mix(in_srgb,var(--mac-accent)_28%,transparent)]' : 'bg-transparent hover:bg-[color-mix(in_srgb,var(--mac-accent)_16%,transparent)]'}`}
       onPointerDown={event => {
         if (event.button !== 0) return;
         event.preventDefault(); event.currentTarget.focus(); setOpen(false);
@@ -76,9 +76,9 @@ export function ResizeHandle({ label, controls, value, min, max, onChange, onRes
         else return;
         event.preventDefault();
       }}>
-      <span aria-hidden="true" className="h-9 w-0.5 rounded-full bg-input group-hover:bg-ring group-focus-visible:bg-ring" />
+      <span aria-hidden="true" className="h-8 w-[3px] rounded-full bg-[var(--mac-border)] group-hover:bg-[var(--mac-accent)] group-focus-visible:bg-[var(--mac-accent)]" />
     </div>
-    {open && <div role="group" aria-label={label} className="absolute left-full top-1/2 ml-2 w-52 -translate-y-1/2 rounded-xl border border-border bg-card p-3 text-sm shadow-xl">
+    {open && <div role="group" aria-label={label} className="absolute left-full top-1/2 ml-2 w-52 -translate-y-1/2 rounded-[10px] border border-[var(--mac-border-soft)] bg-[var(--mac-panel-raised)] p-3 text-[13px] text-[var(--mac-text)] shadow-[var(--mac-shadow-popover)]">
       <p className="mb-2 text-xs text-muted-foreground">{label}</p>
       <div className="flex items-center justify-between gap-2">
         <Button variant="outline" size="icon" aria-label={t('layout.narrower')} disabled={value <= min} onClick={() => change(value - 32)}><Minus /></Button>

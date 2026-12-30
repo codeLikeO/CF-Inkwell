@@ -9,8 +9,11 @@ export function errorText(error: Error | null): string {
 }
 import type { Book } from '@/data/demo';
 
-// Vite 开发模式保留本地书房；所有生产构建强制走登录和云端 API。
-export const cloudMode = import.meta.env.PROD || import.meta.env.VITE_STORAGE_MODE === 'cloud';
+// Vite 开发模式保留本地书房；所有生产构建默认强制走登录和云端 API。
+// 构建时设置 VITE_STORAGE_MODE=local 可生成保持本地书房的静态预览包。
+export const cloudMode = import.meta.env.VITE_STORAGE_MODE
+  ? import.meta.env.VITE_STORAGE_MODE === 'cloud'
+  : import.meta.env.PROD;
 let books: Book[] = [];
 let revision = 0;
 let dirty = false;

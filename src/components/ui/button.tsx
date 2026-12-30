@@ -4,22 +4,27 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 
 const buttonVariants = cva(
-  "inline-flex cursor-pointer items-center justify-center whitespace-nowrap text-sm font-semibold transition-[color,background-color,box-shadow,transform] duration-200 active:scale-[0.98] motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] text-[13px] font-[590] leading-none transition-[color,background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.98] motion-reduce:transform-none focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4",
   {
     variants: {
       variant: {
-        default: "",
-        destructive: "m3-danger-button",
-        outline: "",
-        secondary: "",
-        ghost: "",
-        link: "underline underline-offset-4",
+        default:
+          "bg-[linear-gradient(180deg,var(--mac-accent-top)_0%,var(--mac-accent)_100%)] text-[var(--mac-on-accent)] shadow-[0_1px_2px_rgba(0,0,0,0.16),inset_0_1px_0_rgba(255,255,255,0.16)] hover:brightness-[1.06] active:brightness-[0.94] active:shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)]",
+        destructive:
+          "bg-[var(--mac-red)] text-white shadow-[0_1px_2px_rgba(0,0,0,0.12)] hover:brightness-105 active:brightness-95",
+        outline:
+          "border border-[var(--mac-control-border)] bg-[var(--mac-control-bg)] text-[var(--mac-text)] shadow-[var(--mac-control-shadow)] hover:bg-[var(--mac-row-hover)]",
+        secondary:
+          "bg-[var(--mac-row-hover)] text-[var(--mac-text)] hover:brightness-[0.97] dark:hover:brightness-110",
+        ghost:
+          "bg-transparent text-[var(--mac-text)] hover:bg-[var(--mac-row-hover)] active:bg-[var(--mac-border-soft)]",
+        link: "bg-transparent text-[var(--mac-accent-text)] hover:underline underline-offset-4",
       },
       size: {
-        default: "h-11 min-w-11 px-5",
-        sm: "h-10 min-w-10 px-4 text-sm",
-        lg: "h-12 min-w-12 px-6",
-        icon: "h-11 w-11 min-w-11 p-0",
+        default: "h-8 min-w-8 px-3.5",
+        sm: "h-8 min-w-8 px-3",
+        lg: "h-9 min-w-9 px-4 text-[13px]",
+        icon: "h-8 w-8 min-w-8 p-0",
       },
     },
     defaultVariants: {
@@ -35,40 +40,13 @@ export interface ButtonProps
   asChild?: boolean;
 }
 
-const tagForVariant = {
-  default: "md-filled-button",
-  destructive: "md-filled-button",
-  outline: "md-outlined-button",
-  secondary: "md-filled-tonal-button",
-  ghost: "md-text-button",
-  link: "md-text-button",
-} as const;
-
-const Button = React.forwardRef<HTMLElement, ButtonProps>(
-  ({ className, variant = "default", size = "default", asChild = false, children, type = "button", ...props }, ref) => {
-    const resolvedVariant = variant ?? "default";
-    const resolvedSize = size ?? "default";
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant = "default", size = "default", asChild = false, type = "button", ...props }, ref) => {
+    const classes = cn(buttonVariants({ variant: variant ?? "default", size: size ?? "default", className }));
     if (asChild) {
-      return <Slot className={cn(buttonVariants({ variant: resolvedVariant, size: resolvedSize, className }))} {...props} ref={ref as React.Ref<HTMLElement>}>{children}</Slot>;
+      return <Slot className={classes} ref={ref} {...props} />;
     }
-
-    const tag = resolvedSize === "icon" ? "md-icon-button" : tagForVariant[resolvedVariant];
-    let iconSlotted = false;
-    const content = resolvedSize === "icon" ? children : React.Children.map(children, (child) => {
-      if (iconSlotted || !React.isValidElement(child)) return child;
-      const typeName = child.type;
-      const isGraphic = typeName === "svg" || (typeof typeName === "object" && typeName !== React.Fragment);
-      if (!isGraphic) return child;
-      iconSlotted = true;
-      return React.cloneElement(child as React.ReactElement<{ slot?: string }>, { slot: "icon" });
-    });
-
-    return React.createElement(tag, {
-      ...props,
-      ref: ref as React.Ref<HTMLElement>,
-      className: cn(buttonVariants({ variant: resolvedVariant, size: resolvedSize, className })),
-      type,
-    }, content);
+    return <button ref={ref} type={type} className={classes} {...props} />;
   }
 );
 Button.displayName = "Button";

@@ -34,7 +34,7 @@ export function Dialog({ children, labelledBy, describedBy, onClose, className }
     };
   }, []);
   return createPortal(<dialog ref={ref} aria-modal="true" aria-labelledby={labelledBy} aria-describedby={describedBy}
-    className={cn('studio-dialog m-auto w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-[28px] border-0 bg-[var(--md-sys-color-surface-container-high)] p-0 text-foreground shadow-[var(--md-sys-elevation-level3)] outline-none', className)}
+    className={cn('studio-dialog m-auto w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-[14px] border border-[var(--mac-border-soft)] bg-[var(--mac-panel-raised)] p-0 text-[var(--mac-text)] shadow-[var(--mac-shadow-popover)] outline-none', className)}
     onKeyDown={event => {
       if (event.key !== 'Tab') return;
       const focusable = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
