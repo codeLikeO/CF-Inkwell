@@ -9,7 +9,6 @@ import { BrowserRouter, Routes, Route, Link, useLocation } from "react-router-do
 import { Bookshelf } from "./pages/Bookshelf";
 import { Editor } from "./pages/Editor";
 import { Reader } from "./pages/Reader";
-import { MacOSStylePreview } from "./pages/MacOSStylePreview";
 import { Feather, LockKeyhole, LogOut } from "lucide-react";
 
 const Navigation = ({ alwaysVisible = false }: { alwaysVisible?: boolean }) => {
@@ -17,7 +16,7 @@ const Navigation = ({ alwaysVisible = false }: { alwaysVisible?: boolean }) => {
   const location = useLocation();
   const auth = useLibraryAuth();
 
-  if (!alwaysVisible && (location.pathname.startsWith("/read/") || location.pathname.startsWith("/editor/") || location.pathname === "/style-preview")) {
+  if (!alwaysVisible && (location.pathname.startsWith("/read/") || location.pathname.startsWith("/editor/"))) {
     return null;
   }
 
@@ -127,7 +126,6 @@ const App = () => {
               <Route path="/" element={<Bookshelf />} />
               <Route path="/editor/:id" element={<Editor dark={isDark} />} />
               <Route path="/read/:id" element={<Reader />} />
-              <Route path="/style-preview" element={<MacOSStylePreview />} />
             </Routes>
           </>
         )}

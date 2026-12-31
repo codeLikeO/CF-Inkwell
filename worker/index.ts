@@ -150,7 +150,7 @@ function cleanup(env: Env) {
   ]);
 }
 
-async function getBooks(request: Request, env: Env): Promise<Response> {
+async function getBooks(env: Env): Promise<Response> {
   const { results } = await env.DB.prepare(`
     SELECT b.id, b.title, b.subtitle, b.author, b.genre, b.description,
            b.cover_style AS coverStyle, b.target_words AS targetWords, b.position,
@@ -354,7 +354,7 @@ async function routeBooks(request: Request, env: Env, url: URL): Promise<Respons
   if (segments[0] !== 'books') throw new HTTPError(404, 'NOT_FOUND');
 
   if (segments.length === 1) {
-    if (request.method === 'GET') return getBooks(request, env);
+    if (request.method === 'GET') return getBooks(env);
     if (request.method === 'POST') return createBook(request, env);
     throw new HTTPError(405, 'METHOD_NOT_ALLOWED');
   }

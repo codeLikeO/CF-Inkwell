@@ -10,28 +10,13 @@
   /* Neutral surfaces (warm stone) */
   --background: 40 18% 94%;
   --foreground: 36 8% 12%;
-  --card: 45 50% 99%;
-  --card-foreground: 36 8% 12%;
-  --muted: 40 12% 90%;
   --muted-foreground: 36 6% 42%;
-  --secondary: 40 12% 89%;
-  --secondary-foreground: 36 8% 12%;
-  --accent: 40 12% 89%;
-  --accent-foreground: 36 8% 12%;
   --border: 40 10% 84%;
-  --input: 40 10% 78%;
-  --paper: 45 50% 99%;
   --paper-foreground: 36 8% 12%;
-  --amber-ink: 36 6% 42%;
-  --preview: 40 16% 94%;
-  --selection: 40 32% 83%;
 
   /* System accents */
   --primary: 36 8% 14%;
-  --primary-foreground: 45 40% 97%;
-  --ring: 36 8% 32%;
   --destructive: 3 72% 50%;
-  --destructive-foreground: 0 0% 100%;
 
   /* macOS semantic surfaces — light */
   --mac-canvas: #f4f2ee;
@@ -40,7 +25,6 @@
   --mac-panel: #fffefa;
   --mac-panel-raised: #ffffff;
   --mac-row-hover: #f0ede7;
-  --mac-row-selected: #ebe6db;
   --mac-text: #1e1c19;
   --mac-text-secondary: #6b6761;
   --mac-text-tertiary: #948f87;
@@ -53,54 +37,12 @@
   --mac-accent-text: #7a5a2a;
   --mac-green: #2f7d43;
   --mac-red: #d9483d;
-  --mac-yellow: #d9a520;
-  --mac-shadow: 0 18px 42px rgba(46, 40, 32, 0.09), 0 2px 8px rgba(46, 40, 32, 0.06);
   --mac-shadow-panel: 0 1px 2px rgba(46, 40, 32, 0.06), 0 8px 24px rgba(46, 40, 32, 0.04);
   --mac-shadow-popover: 0 12px 32px rgba(46, 40, 32, 0.15), 0 2px 6px rgba(46, 40, 32, 0.08);
   --mac-control-bg: #fffefa;
   --mac-control-border: rgba(62, 56, 47, 0.2);
   --mac-control-shadow: 0 1px 2px rgba(46, 40, 32, 0.08);
 
-  /* Material tokens remapped to the ink palette (used by md-* components) */
-  --md-sys-color-primary: #26241f;
-  --md-sys-color-on-primary: #fbf9f4;
-  --md-sys-color-primary-container: #ece7dc;
-  --md-sys-color-on-primary-container: #6d4f24;
-  --md-sys-color-secondary: #6b6761;
-  --md-sys-color-on-secondary: #ffffff;
-  --md-sys-color-secondary-container: #efece6;
-  --md-sys-color-on-secondary-container: #1e1c19;
-  --md-sys-color-tertiary: #8a6a3c;
-  --md-sys-color-on-tertiary: #ffffff;
-  --md-sys-color-tertiary-container: #f0e8da;
-  --md-sys-color-on-tertiary-container: #5c441f;
-  --md-sys-color-error: #d9483d;
-  --md-sys-color-on-error: #ffffff;
-  --md-sys-color-error-container: #ffe8e5;
-  --md-sys-color-on-error-container: #7d1f18;
-  --md-sys-color-background: #f4f2ee;
-  --md-sys-color-on-background: #1e1c19;
-  --md-sys-color-surface: #f4f2ee;
-  --md-sys-color-surface-dim: #e6e2da;
-  --md-sys-color-surface-bright: #fffefa;
-  --md-sys-color-surface-container-lowest: #fffefa;
-  --md-sys-color-surface-container-low: #faf9f5;
-  --md-sys-color-surface-container: #f1eee8;
-  --md-sys-color-surface-container-high: #ebe7df;
-  --md-sys-color-surface-container-highest: #e4dfd5;
-  --md-sys-color-on-surface: #1e1c19;
-  --md-sys-color-surface-variant: #ece7dc;
-  --md-sys-color-on-surface-variant: #6b6761;
-  --md-sys-color-outline: #948f87;
-  --md-sys-color-outline-variant: #d6d0c4;
-  --md-sys-color-inverse-surface: #2c2a25;
-  --md-sys-color-inverse-on-surface: #f4f2ee;
-  --md-sys-color-inverse-primary: #d6ab72;
-  --md-sys-color-scrim: #000000;
-  --md-sys-color-surface-tint: #26241f;
-  --md-sys-elevation-level1: 0 1px 2px rgb(46 40 32 / 8%), 0 4px 12px rgb(46 40 32 / 5%);
-  --md-sys-elevation-level2: 0 2px 6px rgb(46 40 32 / 9%), 0 10px 24px rgb(46 40 32 / 7%);
-  --md-sys-elevation-level3: 0 12px 32px rgb(46 40 32 / 14%), 0 2px 6px rgb(46 40 32 / 8%);
 }
 
 :root[data-theme="dark"] {
@@ -108,27 +50,12 @@
 
   --background: 40 8% 8%;
   --foreground: 40 15% 94%;
-  --card: 40 8% 12%;
-  --card-foreground: 40 15% 94%;
-  --muted: 40 8% 16%;
   --muted-foreground: 40 6% 64%;
-  --secondary: 40 8% 18%;
-  --secondary-foreground: 40 15% 94%;
-  --accent: 40 8% 18%;
-  --accent-foreground: 40 15% 94%;
   --border: 40 8% 22%;
-  --input: 40 8% 30%;
-  --paper: 40 8% 12%;
   --paper-foreground: 40 15% 94%;
-  --amber-ink: 40 6% 64%;
-  --preview: 40 8% 6%;
-  --selection: 40 24% 27%;
 
   --primary: 42 22% 88%;
-  --primary-foreground: 40 10% 10%;
-  --ring: 42 22% 78%;
   --destructive: 3 90% 68%;
-  --destructive-foreground: 0 0% 100%;
 
   /* macOS semantic surfaces — dark */
   --mac-canvas: #141311;
@@ -137,7 +64,6 @@
   --mac-panel: #201e1b;
   --mac-panel-raised: #292723;
   --mac-row-hover: #2c2a25;
-  --mac-row-selected: #373227;
   --mac-text: #f2efe9;
   --mac-text-secondary: #a8a49b;
   --mac-text-tertiary: #7d7971;
@@ -150,53 +76,11 @@
   --mac-accent-text: #d6ab72;
   --mac-green: #30d158;
   --mac-red: #ff6259;
-  --mac-yellow: #ffd60a;
-  --mac-shadow: 0 18px 42px rgba(0, 0, 0, 0.36), 0 2px 8px rgba(0, 0, 0, 0.26);
   --mac-shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.26), 0 8px 24px rgba(0, 0, 0, 0.2);
   --mac-shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.52), 0 2px 6px rgba(0, 0, 0, 0.36);
   --mac-control-bg: #2a2723;
   --mac-control-border: rgba(244, 238, 228, 0.15);
   --mac-control-shadow: 0 1px 2px rgba(0, 0, 0, 0.36);
-
-  --md-sys-color-primary: #e9e3d7;
-  --md-sys-color-on-primary: #1b1916;
-  --md-sys-color-primary-container: #373127;
-  --md-sys-color-on-primary-container: #e2c391;
-  --md-sys-color-secondary: #a8a49b;
-  --md-sys-color-on-secondary: #141311;
-  --md-sys-color-secondary-container: #292723;
-  --md-sys-color-on-secondary-container: #f2efe9;
-  --md-sys-color-tertiary: #d6ab72;
-  --md-sys-color-on-tertiary: #241a0c;
-  --md-sys-color-tertiary-container: #3a2f1e;
-  --md-sys-color-on-tertiary-container: #eed7b4;
-  --md-sys-color-error: #ff6259;
-  --md-sys-color-on-error: #ffffff;
-  --md-sys-color-error-container: #5a1a15;
-  --md-sys-color-on-error-container: #ffd9d5;
-  --md-sys-color-background: #141311;
-  --md-sys-color-on-background: #f2efe9;
-  --md-sys-color-surface: #141311;
-  --md-sys-color-surface-dim: #0f0e0c;
-  --md-sys-color-surface-bright: #302d28;
-  --md-sys-color-surface-container-lowest: #171614;
-  --md-sys-color-surface-container-low: #1b1a17;
-  --md-sys-color-surface-container: #211f1c;
-  --md-sys-color-surface-container-high: #292723;
-  --md-sys-color-surface-container-highest: #302d28;
-  --md-sys-color-on-surface: #f2efe9;
-  --md-sys-color-surface-variant: #2c2a25;
-  --md-sys-color-on-surface-variant: #a8a49b;
-  --md-sys-color-outline: #7d7971;
-  --md-sys-color-outline-variant: #46423a;
-  --md-sys-color-inverse-surface: #f2efe9;
-  --md-sys-color-inverse-on-surface: #1e1c19;
-  --md-sys-color-inverse-primary: #26241f;
-  --md-sys-color-scrim: #000000;
-  --md-sys-color-surface-tint: #e9e3d7;
-  --md-sys-elevation-level1: 0 1px 2px rgb(0 0 0 / 32%), 0 4px 12px rgb(0 0 0 / 22%);
-  --md-sys-elevation-level2: 0 2px 6px rgb(0 0 0 / 36%), 0 10px 24px rgb(0 0 0 / 26%);
-  --md-sys-elevation-level3: 0 12px 32px rgb(0 0 0 / 44%), 0 2px 6px rgb(0 0 0 / 30%);
 }
 
 @tailwind base;
@@ -255,165 +139,8 @@
   }
 }
 
-.material-symbol-icon {
-  display: inline-block;
-  width: 24px;
-  height: 24px;
-  background: currentColor;
-  mask-position: center;
-  mask-repeat: no-repeat;
-  mask-size: contain;
-  -webkit-mask-position: center;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-size: contain;
-}
-
-.symbol-dark-mode { mask-image: url("/icons/dark_mode.svg"); -webkit-mask-image: url("/icons/dark_mode.svg"); }
-.symbol-light-mode { mask-image: url("/icons/light_mode.svg"); -webkit-mask-image: url("/icons/light_mode.svg"); }
-.symbol-edit-square { mask-image: url("/icons/edit_square.svg"); -webkit-mask-image: url("/icons/edit_square.svg"); }
-
-/* Apple-style state layer: gentle tint instead of ripple */
-.m3-stateful {
-  isolation: isolate;
-  position: relative;
-}
-
-.m3-stateful::before {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: currentColor;
-  content: "";
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 140ms ease;
-}
-
-.m3-stateful:hover::before { opacity: 0.06; }
-.m3-stateful:focus-visible::before { opacity: 0; }
-.m3-stateful:active::before { opacity: 0.12; }
-
-.m3-tonal-panel {
-  border-color: var(--mac-border-soft) !important;
-  background: var(--mac-panel);
-  box-shadow: var(--mac-shadow-panel);
-}
-
-.m3-floating-surface {
-  border-color: var(--mac-border-soft) !important;
-  background: var(--mac-panel-raised);
-  color: var(--mac-text);
-  box-shadow: var(--mac-shadow-popover);
-}
-
-/* ---- Material components restyled as macOS controls ---- */
-md-icon-button {
-  --md-icon-button-icon-color: var(--mac-text-secondary);
-  --md-icon-button-hover-icon-color: var(--mac-text);
-  --md-icon-button-pressed-icon-color: var(--mac-text);
-  --md-icon-button-hover-state-layer-color: var(--mac-text);
-  --md-icon-button-hover-state-layer-opacity: 0.07;
-  --md-icon-button-pressed-state-layer-opacity: 0.14;
-  --md-icon-button-state-layer-shape: 7px;
-  --md-icon-button-icon-size: 18px;
-  min-width: 32px;
-  min-height: 32px;
-  border-radius: 7px;
-}
-
-md-filled-button,
-md-outlined-button,
-md-filled-tonal-button,
-md-text-button {
-  --md-filled-button-container-shape: 8px;
-  --md-outlined-button-container-shape: 8px;
-  --md-filled-tonal-button-container-shape: 8px;
-  --md-text-button-container-shape: 8px;
-  --md-filled-button-label-text-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
-  --md-outlined-button-label-text-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
-  --md-filled-tonal-button-label-text-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
-  --md-text-button-label-text-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
-  --md-filled-button-label-text-weight: 590;
-  --md-outlined-button-label-text-weight: 590;
-  --md-filled-tonal-button-label-text-weight: 590;
-  --md-text-button-label-text-weight: 590;
-  --md-filled-button-label-text-size: 13px;
-  --md-outlined-button-label-text-size: 13px;
-  --md-filled-tonal-button-label-text-size: 13px;
-  --md-text-button-label-text-size: 13px;
-  --md-filled-button-container-height: 32px;
-  --md-outlined-button-container-height: 32px;
-  --md-filled-tonal-button-container-height: 32px;
-  --md-text-button-container-height: 32px;
-  --md-filled-button-label-text-color: #ffffff;
-  --md-filled-button-hover-label-text-color: #ffffff;
-  --md-filled-button-focus-label-text-color: #ffffff;
-  --md-filled-button-pressed-label-text-color: #ffffff;
-  --md-filled-button-container-color: var(--mac-accent);
-  --md-filled-button-hover-container-color: var(--mac-accent);
-  --md-filled-button-hover-state-layer-color: #ffffff;
-  --md-filled-button-hover-state-layer-opacity: 0.14;
-  --md-filled-button-pressed-state-layer-opacity: 0.22;
-  --md-filled-button-container-elevation: 0;
-  --md-filled-button-hover-container-elevation: 0;
-  --md-filled-button-pressed-container-elevation: 0;
-  --md-filled-button-focus-container-elevation: 0;
-  --md-outlined-button-outline-color: var(--mac-control-border);
-  --md-outlined-button-label-text-color: var(--mac-text);
-  --md-outlined-button-hover-label-text-color: var(--mac-text);
-  --md-outlined-button-focus-label-text-color: var(--mac-text);
-  --md-outlined-button-pressed-label-text-color: var(--mac-text);
-  --md-outlined-button-hover-state-layer-color: var(--mac-text);
-  --md-outlined-button-hover-state-layer-opacity: 0.06;
-  --md-outlined-button-pressed-state-layer-opacity: 0.12;
-  --md-outlined-button-hover-outline-color: var(--mac-control-border);
-  --md-outlined-button-focus-outline-color: var(--mac-accent);
-  --md-outlined-button-pressed-outline-color: var(--mac-control-border);
-  --md-filled-tonal-button-container-color: var(--mac-row-hover);
-  --md-filled-tonal-button-label-text-color: var(--mac-text);
-  --md-filled-tonal-button-hover-label-text-color: var(--mac-text);
-  --md-filled-tonal-button-focus-label-text-color: var(--mac-text);
-  --md-filled-tonal-button-pressed-label-text-color: var(--mac-text);
-  --md-filled-tonal-button-hover-state-layer-color: var(--mac-text);
-  --md-filled-tonal-button-hover-state-layer-opacity: 0.06;
-  --md-filled-tonal-button-pressed-state-layer-opacity: 0.12;
-  --md-filled-tonal-button-hover-container-elevation: 0;
-  --md-filled-tonal-button-pressed-container-elevation: 0;
-  --md-text-button-label-text-color: var(--mac-accent-text);
-  --md-text-button-hover-label-text-color: var(--mac-accent-text);
-  --md-text-button-focus-label-text-color: var(--mac-accent-text);
-  --md-text-button-pressed-label-text-color: var(--mac-accent-text);
-  --md-text-button-hover-state-layer-color: var(--mac-accent);
-  --md-text-button-hover-state-layer-opacity: 0.08;
-  --md-text-button-pressed-state-layer-opacity: 0.14;
-  --md-filled-button-leading-icon-size: 16px;
-  --md-outlined-button-leading-icon-size: 16px;
-  --md-filled-tonal-button-leading-icon-size: 16px;
-  --md-text-button-leading-icon-size: 16px;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
-}
-
-md-filled-button.m3-danger-button {
-  --md-filled-button-container-color: var(--mac-red);
-  --md-filled-button-label-text-color: #ffffff;
-  --md-filled-button-hover-label-text-color: #ffffff;
-}
-
-md-fab {
-  --md-fab-container-color: var(--mac-accent);
-  --md-fab-icon-color: #ffffff;
-  --md-fab-label-text-color: #ffffff;
-  --md-fab-hover-container-elevation: 2;
-  --md-fab-pressed-container-elevation: 0;
-  --md-fab-container-shape: 14px;
-  --md-fab-label-text-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
-  --md-fab-label-text-size: 13px;
-  --md-fab-label-text-weight: 590;
-  --md-fab-container-height: 44px;
-}
-
 /* macOS keyboard focus ring */
-:where(button, a, input, textarea, select, [tabindex], md-filled-button, md-outlined-button, md-filled-tonal-button, md-text-button, md-icon-button):focus-visible {
+:where(button, a, input, textarea, select, [tabindex]):focus-visible {
   outline: 3px solid color-mix(in srgb, var(--mac-accent) 38%, transparent);
   outline-offset: 2px;
 }
@@ -492,14 +219,6 @@ html[data-theme="dark"] .paper-grain {
 .stf__item {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-}
-
-.book-page-left {
-  box-shadow: inset -18px 0 26px -14px rgba(25, 25, 28, 0.16);
-}
-
-.book-page-right {
-  box-shadow: inset 18px 0 26px -14px rgba(25, 25, 28, 0.14);
 }
 
 .paper-night {
