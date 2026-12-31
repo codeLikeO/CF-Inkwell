@@ -28,6 +28,8 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(
     const lastPageRef = useRef<number | null>(null);
     const scaleRef = useRef<number>(scale);
     scaleRef.current = scale;
+    const initialPageRef = useRef(initialPage);
+    initialPageRef.current = initialPage;
 
     const pagesCount = React.Children.count(children);
 
@@ -63,10 +65,11 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(
     useEffect(() => {
       if (!containerRef.current || !sourceRef.current || pagesCount === 0) return;
 
+      const container = containerRef.current;
       const host = document.createElement("div");
       host.style.width = `${width}px`;
       host.style.height = `${height}px`;
-      containerRef.current.appendChild(host);
+      container.appendChild(host);
 
       const engine = new PageFlip(host, {
         width: 580,
@@ -102,7 +105,7 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(
         shell.appendChild(node.cloneNode(true));
         return shell;
       });
-      const targetPage = Math.min(lastPageRef.current ?? initialPage, Math.max(0, pagesCount - 1));
+      const targetPage = Math.min(lastPageRef.current ?? initialPageRef.current, Math.max(0, pagesCount - 1));
       engine.loadFromHTML(pages);
 
       // 关键修正：外层容器使用了 CSS transform: scale(scale) 适配屏幕，
@@ -131,8 +134,8 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(
           flipBookRef.current.destroy();
           flipBookRef.current = null;
         }
-        if (containerRef.current?.contains(host)) {
-          containerRef.current.removeChild(host);
+        if (container.contains(host)) {
+          container.removeChild(host);
         }
       };
     }, [pagesCount, width, height, isMobile, renderKey, children, onFlip, onStateChange]);

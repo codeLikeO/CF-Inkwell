@@ -9,15 +9,12 @@ import { ResizeHandle } from "@/components/ResizeHandle";
 import { InsertMenu } from "@/components/InsertMenu";
 import { useEditorLayout } from "@/lib/editor-layout";
 import { HistoryPanel } from "@/components/HistoryPanel";
-import { PaperPage } from "@/components/PaperPage";
-import { FlipBook, FlipBookHandle } from "@/components/FlipBook";
-import { BookFrame } from "@/components/BookFrame";
+import { EditorPreview } from "@/components/EditorPreview";
 import { ChapterStatus, type Book } from "@/data/demo";
 import { useIsMobile } from "@/lib/hooks";
-import { BookPage, LAYOUT, paginateBook } from "@/lib/pagination";
 import {
   addChapterToBook,
-  countChineseWords,
+  chapterWordCount,
   estimateReadingMinutes,
   getBookById,
   saveChapterSnapshot,
@@ -27,8 +24,6 @@ import {
   ArrowLeft,
   BookOpen,
   Check,
-  ChevronLeft,
-  ChevronRight,
   Eye,
   EyeOff,
   History,
@@ -37,7 +32,6 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
-  X,
 } from "lucide-react";
 
 interface EditorProps {
@@ -51,7 +45,7 @@ const STATUS_META: Record<ChapterStatus, { label: string; dot: string }> = {
 };
 
 export const Editor = ({ dark }: EditorProps) => {
-  const { locale } = useI18n();
+  useI18n();
   const { id } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -70,16 +64,10 @@ export const Editor = ({ dark }: EditorProps) => {
   const [showPreview, setShowPreview] = useState(true);
   const [focusMode, setFocusMode] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
-  const [previewPageIndex, setPreviewPageIndex] = useState(0);
-  const [previewPages, setPreviewPages] = useState<BookPage[]>([]);
-  const [previewScale, setPreviewScale] = useState(0.72);
-  const [previewFlipState, setPreviewFlipState] = useState("read");
   const [previewExpanded, setPreviewExpanded] = useState(false);
 
   const layout = useEditorLayout(showSidebar, showPreview, previewExpanded, isMobile);
 
-  const previewWrapRef = useRef<HTMLDivElement>(null);
-  const previewFlipRef = useRef<FlipBookHandle>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // 路由变化时加载书目；云端模式下未打开过的书先按需拉取正文。
@@ -110,29 +98,6 @@ export const Editor = ({ dark }: EditorProps) => {
 
   const chapterTitle = currentChapter?.title ?? "";
   const content = currentChapter?.content ?? "";
-  const currentPreviewPages = useMemo(
-    () => previewPages.filter((page) => page.chapterId === currentChapter?.id),
-    [previewPages, currentChapter?.id]
-  );
-  const previewSheets = useMemo(() => {
-    const sheets = currentPreviewPages.map((page, index) => (
-    <PaperPage
-      key={page.pageNumber}
-      bookTitle={book?.title}
-      title={page.chapterTitle}
-      fragments={page.fragments}
-      pageNumber={page.pageNumber}
-      showTitle={page.showTitle}
-      theme={dark ? "midnight" : "parchment"}
-      side={index % 2 === 0 ? "left" : "right"}
-    />
-    ));
-    if (sheets.length % 2 === 1) sheets.push(
-      <PaperPage key="blank" title="" pageNumber={sheets.length + 1} blank theme={dark ? "midnight" : "parchment"} side="right" />
-    );
-    return sheets;
-  }, [currentPreviewPages, book?.title, dark]);
-  const previewBusy = previewFlipState === "flipping" || previewFlipState === "user_fold";
 
   // 同步保存每次输入，让切章、返回书架和刷新都能读到最新稿件。
   const updateDraft = (patch: { title?: string; content?: string }) => {
@@ -142,11 +107,6 @@ export const Editor = ({ dark }: EditorProps) => {
   };
 
   useEffect(() => {
-    setPreviewPageIndex(0);
-    setPreviewFlipState("read");
-  }, [book?.id, currentChapter?.id]);
-
-  useEffect(() => {
     if (!previewExpanded) return;
     const close = (event: KeyboardEvent) => {
       if (event.key === "Escape") setPreviewExpanded(false);
@@ -154,45 +114,6 @@ export const Editor = ({ dark }: EditorProps) => {
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [previewExpanded]);
-
-  // 实时按纸书真实排版引擎为当前章节分页预览
-  useEffect(() => {
-    if (!currentChapter || !showPreview) return;
-    let active = true;
-    const timer = window.setTimeout(() => {
-      paginateBook([
-        {
-          id: currentChapter.id,
-          title: chapterTitle || t("未命名章节"),
-          content,
-        },
-      ]).then((res) => {
-        if (!active) return;
-        setPreviewPages(res);
-        setPreviewPageIndex((prev) => Math.min(prev, Math.max(0, res.length - 1)));
-      });
-    }, 180);
-
-    return () => {
-      active = false;
-      window.clearTimeout(timer);
-    };
-  }, [chapterTitle, content, currentChapter?.id, showPreview, locale]);
-
-  // 自适应计算右侧纸书预览缩放比例
-  useEffect(() => {
-    const updatePreviewScale = () => {
-      if (!previewWrapRef.current) return;
-      const w = previewWrapRef.current.clientWidth - 48;
-      const h = previewWrapRef.current.clientHeight - 48;
-      const s = Math.min(1, Math.max(0.2, Math.min(w / (LAYOUT.PAGE_WIDTH * 2), h / LAYOUT.PAGE_HEIGHT)));
-      setPreviewScale(s);
-    };
-    updatePreviewScale();
-    const observer = new ResizeObserver(updatePreviewScale);
-    if (previewWrapRef.current) observer.observe(previewWrapRef.current);
-    return () => observer.disconnect();
-  }, [showPreview, showSidebar, focusMode, isMobile]);
 
   // 切换专注模式时同时收起/展开辅助面板
   const handleToggleFocus = () => {
@@ -263,7 +184,7 @@ export const Editor = ({ dark }: EditorProps) => {
     );
   }
 
-  const chapterWords = countChineseWords(content);
+  const chapterWords = currentChapter ? chapterWordCount(currentChapter) : 0;
   const readingMins = estimateReadingMinutes(chapterWords);
 
   if (isMobile) {
@@ -460,7 +381,7 @@ export const Editor = ({ dark }: EditorProps) => {
             <ul className="flex-1 space-y-1 overflow-y-auto p-3">
               {book.chapters.map((ch) => {
                 const active = ch.id === currentChapter.id;
-                const words = countChineseWords(ch.content);
+                const words = chapterWordCount(ch);
                 const status = STATUS_META[ch.status || "draft"];
 
                 return (
@@ -499,7 +420,7 @@ export const Editor = ({ dark }: EditorProps) => {
               {t("全书合计")}{" "}
               <span className="font-medium text-foreground">
                 {book.chapters
-                  .reduce((sum, c) => sum + countChineseWords(c.content), 0)
+                  .reduce((sum, c) => sum + chapterWordCount(c), 0)
                   .toLocaleString()}
               </span>{" "}
               {t("字")}
@@ -558,100 +479,15 @@ export const Editor = ({ dark }: EditorProps) => {
 
         {/* 右侧自适应缩放的真实纸书排版实时预览 */}
         {showPreview && (
-          <section
-            style={previewExpanded ? undefined : { width: layout.previewWidth }}
-            className={previewExpanded
-              ? "fixed inset-x-4 bottom-4 top-16 z-40 flex flex-col overflow-hidden rounded-[28px] bg-[var(--mac-canvas)] shadow-[var(--mac-shadow-popover)]"
-              : "hidden min-w-0 shrink-0 flex-col border-l border-[var(--mac-border-soft)] bg-[var(--mac-canvas)] lg:flex"}
-            aria-label={t("成书排版实时校样")}
-            data-preview-page={previewPageIndex}
-            data-preview-count={currentPreviewPages.length}
-            data-preview-state={previewFlipState}
-          >
-            <div className="flex shrink-0 flex-wrap items-center justify-between gap-1 border-b border-[var(--mac-border-soft)] px-3 py-2 text-[11px] text-[var(--mac-text-secondary)]">
-              <span className="font-medium tracking-wide">{t("成书排版实时校样")}</span>
-              <div className="flex items-center gap-1.5">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-11 w-11"
-                  onClick={() => setPreviewExpanded((value) => !value)}
-                  aria-label={previewExpanded ? t("收起放大校样") : t("放大校样")}
-                  title={previewExpanded ? t("收起校样 · Esc") : t("放大双页校样")}
-                >
-                  {previewExpanded ? <X className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-11 w-11"
-                  disabled={previewPageIndex <= 0 || previewBusy}
-                  onClick={() => previewFlipRef.current?.flipPrev("bottom")}
-                  aria-label={t("预览上一页")}
-                >
-                  <ChevronLeft className="h-3.5 w-3.5" />
-                </Button>
-                <span className="min-w-[54px] text-center font-serif">
-                  {currentPreviewPages.length > 0
-                    ? `${previewPageIndex + 1}–${Math.min(previewPageIndex + 2, currentPreviewPages.length)} / ${currentPreviewPages.length}`
-                    : t("排版中…")}
-                </span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-11 w-11"
-                  disabled={previewPageIndex + 2 >= currentPreviewPages.length || previewBusy}
-                  onClick={() => previewFlipRef.current?.flipNext("bottom")}
-                  aria-label={t("预览下一页")}
-                >
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </Button>
-              </div>
-            </div>
-
-            <div ref={previewWrapRef} className="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-6">
-              <div
-                className="relative shadow-book"
-                style={{
-                  width: LAYOUT.PAGE_WIDTH * 2 * previewScale,
-                  height: LAYOUT.PAGE_HEIGHT * previewScale,
-                }}
-              >
-                <div
-                  style={{
-                    width: LAYOUT.PAGE_WIDTH * 2,
-                    height: LAYOUT.PAGE_HEIGHT,
-                    transform: `scale(${previewScale})`,
-                    transformOrigin: "top left",
-                  }}
-                >
-                  <BookFrame dualView theme={dark ? "midnight" : "parchment"} isFlipping={previewBusy}>
-                    <FlipBook
-                    key={`${book.id}-${currentChapter.id}`}
-                    ref={previewFlipRef}
-                    width={LAYOUT.PAGE_WIDTH * 2}
-                    height={LAYOUT.PAGE_HEIGHT}
-                    scale={previewScale}
-                    initialPage={previewPageIndex}
-                    isMobile={false}
-                    renderKey={dark ? "midnight" : "parchment"}
-                    onFlip={setPreviewPageIndex}
-                    onStateChange={setPreviewFlipState}
-                  >
-                    {previewSheets}
-                    </FlipBook>
-                  </BookFrame>
-                </div>
-              </div>
-            </div>
-            <p className="shrink-0 border-t border-[var(--mac-border-soft)] px-5 py-2.5 text-center text-[11px] leading-relaxed text-[var(--mac-text-tertiary)]">
-              {currentPreviewPages.length > 2
-                ? t("按住右页外角向左拖过书脊翻页 · 拖动左页外角可往回翻")
-                : currentPreviewPages.length > 0
-                  ? t("本章已完整摊开，超过两页后即可拖动翻页")
-                  : t("正在排版当前章节…")}
-            </p>
-          </section>
+          <EditorPreview
+            bookId={book.id}
+            bookTitle={book.title}
+            chapter={{ id: currentChapter.id, title: chapterTitle, content }}
+            dark={dark}
+            expanded={previewExpanded}
+            width={layout.previewWidth}
+            onToggleExpanded={() => setPreviewExpanded((value) => !value)}
+          />
         )}
       </div>
 

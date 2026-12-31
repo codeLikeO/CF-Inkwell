@@ -15,6 +15,7 @@ import {
   saveReaderPrefs,
 } from "@/lib/storage";
 import { cloudMode, ensureBookLoaded, isBookLoaded } from "@/lib/cloud";
+import { Button } from "@/components/ui/button";
 import type { Book } from "@/data/demo";
 import { ChevronLeft, ChevronRight, Hand } from "lucide-react";
 
@@ -27,10 +28,18 @@ export const Reader = () => {
 
   const bookId = Number(id);
   const [book, setBook] = useState<Book | undefined>(() => (cloudMode && !isBookLoaded(bookId) ? undefined : getBookById(bookId)));
+  const [resolved, setResolved] = useState(!cloudMode || isBookLoaded(bookId));
   useEffect(() => {
-    if (!cloudMode || isBookLoaded(bookId)) return;
     let active = true;
-    void ensureBookLoaded(bookId).then(() => { if (active) setBook(getBookById(bookId)); });
+    if (!cloudMode || isBookLoaded(bookId)) {
+      setBook(getBookById(bookId));
+      setResolved(true);
+      return;
+    }
+    setResolved(false);
+    void ensureBookLoaded(bookId)
+      .then(() => { if (active) { setBook(getBookById(bookId)); setResolved(true); } })
+      .catch(() => { if (active) setResolved(true); });
     return () => { active = false; };
   }, [bookId]);
   const [prefs, setPrefs] = useState(() => ({ ...loadReaderPrefs(), dualView: true }));
@@ -186,7 +195,12 @@ export const Reader = () => {
   };
 
   if (!book) {
-    return null;
+    return (
+      <div className="flex h-[100dvh] flex-col items-center justify-center gap-4">
+        <p className="font-serif text-lg">{t(resolved ? "未找到对应作品" : "正在加载稿件…")}</p>
+        {resolved && <Button onClick={() => navigate("/")}>{t("返回书架")}</Button>}
+      </div>
+    );
   }
 
   const themeMeta = PAPER_THEME_STYLES[prefs.paperTheme];

@@ -1,20 +1,19 @@
-import { Dialog } from "@/components/Dialog";
-import { t, useI18n, type MessageKey } from "@/lib/i18n";
+import { t, useI18n } from "@/lib/i18n";
 import { readPreference, writePreference } from "@/lib/workspace-preferences";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Book, BookCoverStyle, COVER_THEMES } from "@/data/demo";
+import { BookCoverThumb } from "@/components/BookCoverThumb";
+import { CreateBookDialog } from "@/components/CreateBookDialog";
+import { type Book } from "@/data/demo";
 import {
   bookChapterCount,
   bookWordCount,
-  createNewBook,
   estimateReadingMinutes,
   loadBooks,
 } from "@/lib/storage";
 import {
   BookOpen,
-  Check,
   Clock,
   Feather,
   FileText,
@@ -23,81 +22,11 @@ import {
   PenLine,
   Plus,
   Search,
-  X,
 } from "lucide-react";
-
-const COVER_KEYS: BookCoverStyle[] = ["ink", "forest", "burgundy", "indigo", "ochre"];
 
 const parseProgress = (progress: string): number => {
   const n = parseInt(progress.replace("%", ""), 10);
   return Number.isNaN(n) ? 0 : Math.min(100, Math.max(0, n));
-};
-
-interface BookCoverThumbProps {
-  book: Book;
-  size?: "md" | "lg" | "featured" | "compact";
-}
-
-const BookCoverThumb = ({ book, size = "md" }: BookCoverThumbProps) => {
-  useI18n();
-  const theme = COVER_THEMES[book.coverStyle || "ink"];
-  const isLarge = size === "lg";
-
-  return (
-    <div
-      className={`relative shrink-0 overflow-hidden rounded-r-[6px] rounded-l-[3px] bg-gradient-to-br ${theme.bg} shadow-md transition-shadow duration-200 group-hover:shadow-lg ${
-        isLarge ? "h-52 w-36" : size === "featured" ? "h-40 w-28" : size === "compact" ? "h-32 w-[90px]" : "h-44 w-[118px]"
-      }`}
-    >
-      {/* 精装书脊折痕与高光 */}
-      <div className={`absolute inset-y-0 left-0 w-3 ${theme.spine} opacity-85`} />
-      <div className="absolute inset-y-0 left-3 w-[1px] bg-white/15" />
-      <div className="absolute inset-y-0 left-[14px] w-[2px] bg-black/35" />
-
-      {/* 细腻纹理光泽 */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-20"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 80% 15%, rgba(255,244,220,0.45), transparent 55%)",
-        }}
-      />
-
-      {/* 烫金细边框装帧 */}
-      <div
-        className={`relative m-2.5 ml-5 flex h-full flex-col justify-between rounded-[2px] border ${theme.border} p-2.5`}
-      >
-        <div className="flex items-center justify-between">
-          <span className={`line-clamp-1 text-[11px] font-medium uppercase tracking-[0.12em] ${theme.accent}`}>
-            {book.genre || t("手稿")}
-          </span>
-          <span className={`h-1 w-1 rounded-full bg-current ${theme.accent}`} />
-        </div>
-
-        <div className="my-auto py-1">
-          <h3
-            className={`font-serif font-semibold leading-snug tracking-wide ${theme.text} ${
-              isLarge ? "text-lg" : size === "compact" ? "text-sm" : "text-base"
-            }`}
-          >
-            {book.title}
-          </h3>
-          {book.subtitle && (
-            <p className={`mt-1 line-clamp-2 text-[11px] leading-snug ${theme.subtext}`}>
-              {book.subtitle}
-            </p>
-          )}
-        </div>
-
-        <div className="flex items-center justify-between border-t border-white/10 pt-1.5">
-          <span className={`text-[11px] ${theme.subtext}`}>{t("book.by", { author: book.author })}</span>
-        </div>
-      </div>
-
-      {/* 右侧微微露出的书页厚度层叠线 */}
-      <div className="pointer-events-none absolute inset-y-1 right-0 w-[3px] bg-gradient-to-b from-[#ebe3d3]/75 via-[#f6f1e6]/85 to-[#ded4c1]/75 opacity-80" />
-    </div>
-  );
 };
 
 export const Bookshelf = () => {
@@ -114,13 +43,6 @@ export const Bookshelf = () => {
   const changeView = (next: 'cards' | 'list') => {
     setView(next); writePreference('cf-inkwell:bookshelf-view:v1', next);
   };
-
-  // 新建作品表单状态
-  const [title, setTitle] = useState("");
-  const [subtitle, setSubtitle] = useState("");
-  const [author, setAuthor] = useState<string | null>(null);
-  const [description, setDescription] = useState("");
-  const [coverStyle, setCoverStyle] = useState<BookCoverStyle>("forest");
 
   const genres = useMemo(() => {
     const set = new Set<string>();
@@ -155,22 +77,10 @@ export const Bookshelf = () => {
 
   const featuredBook = books[0];
 
-  const handleCreateBook = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title.trim()) return;
-    const created = createNewBook({
-      title,
-      subtitle,
-      author: author ?? "",
-      description,
-      coverStyle,
-    });
+  const handleCreated = (bookId: number) => {
     setBooks(loadBooks());
     setShowCreateModal(false);
-    setTitle("");
-    setSubtitle("");
-    setDescription("");
-    navigate(`/editor/${created.id}`);
+    navigate(`/editor/${bookId}`);
   };
 
   return (
@@ -432,60 +342,7 @@ export const Bookshelf = () => {
       </div>
 
       {showCreateModal && (
-        <Dialog labelledBy="create-book-title" describedBy="create-book-description" onClose={() => setShowCreateModal(false)} className="max-w-xl">
-          <form onSubmit={handleCreateBook} className="flex max-h-[calc(100dvh-2rem)] flex-col">
-            <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--mac-border-soft)] px-5 py-4 sm:px-6">
-              <div>
-                <h2 id="create-book-title" className="text-[16px] font-semibold tracking-[-0.01em] text-[var(--mac-text)]">{t("新建作品手稿")}</h2>
-                <p id="create-book-description" className="mt-1 text-[12px] text-[var(--mac-text-secondary)]">{t("create.description")}</p>
-              </div>
-              <Button type="button" variant="ghost" size="icon" onClick={() => setShowCreateModal(false)} aria-label={t("关闭弹窗")}><X aria-hidden="true" /></Button>
-            </header>
-            <div className="space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
-              <div className="space-y-1.5">
-                <label htmlFor="book-title" className="text-[12px] font-semibold text-[var(--mac-text)]">{t("作品书名 *")}</label>
-                <input id="book-title" required data-dialog-autofocus maxLength={300} value={title} onChange={(event) => setTitle(event.target.value)} placeholder={t("例如：山海来信")} className="h-9 w-full rounded-[7px] border border-[var(--mac-control-border)] bg-[var(--mac-control-bg)] px-3 text-[13px] text-[var(--mac-text)] shadow-[var(--mac-control-shadow)] outline-none placeholder:text-[var(--mac-text-tertiary)] focus-visible:border-[var(--mac-accent)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--mac-accent)_30%,transparent)]" />
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <label htmlFor="book-subtitle" className="text-[12px] font-semibold text-[var(--mac-text)]">{t("副标题（选填）")}</label>
-                  <input id="book-subtitle" maxLength={300} value={subtitle} onChange={(event) => setSubtitle(event.target.value)} placeholder={t("例如：南方雨季手记")} className="h-9 w-full rounded-[7px] border border-[var(--mac-control-border)] bg-[var(--mac-control-bg)] px-3 text-[13px] text-[var(--mac-text)] shadow-[var(--mac-control-shadow)] outline-none placeholder:text-[var(--mac-text-tertiary)] focus-visible:border-[var(--mac-accent)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--mac-accent)_30%,transparent)]" />
-                </div>
-                <div className="space-y-1.5">
-                  <label htmlFor="book-author" className="text-[12px] font-semibold text-[var(--mac-text)]">{t("作者署名")}</label>
-                  <input id="book-author" maxLength={200} value={author ?? t("匿名作者")} onChange={(event) => setAuthor(event.target.value)} placeholder={t("笔名")} className="h-9 w-full rounded-[7px] border border-[var(--mac-control-border)] bg-[var(--mac-control-bg)] px-3 text-[13px] text-[var(--mac-text)] shadow-[var(--mac-control-shadow)] outline-none placeholder:text-[var(--mac-text-tertiary)] focus-visible:border-[var(--mac-accent)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--mac-accent)_30%,transparent)]" />
-                </div>
-              </div>
-              <fieldset className="space-y-2">
-                <legend className="text-[12px] font-semibold text-[var(--mac-text)]">{t("装帧布面色系")}</legend>
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-                  {COVER_KEYS.map((key) => {
-                    const theme = COVER_THEMES[key];
-                    const selected = coverStyle === key;
-                    return (
-                      <button key={key} type="button" aria-pressed={selected} onClick={() => setCoverStyle(key)}
-                        className={selected
-                          ? "relative flex min-h-16 flex-col items-center justify-center gap-2 rounded-[9px] border border-[var(--mac-accent)] bg-[var(--mac-accent-soft)] p-2 text-[12px] font-medium text-[var(--mac-accent-text)] outline-none transition-colors"
-                          : "relative flex min-h-16 flex-col items-center justify-center gap-2 rounded-[9px] border border-[var(--mac-border)] bg-[var(--mac-panel)] p-2 text-[12px] text-[var(--mac-text-secondary)] outline-none transition-colors hover:bg-[var(--mac-row-hover)]"}>
-                        <span aria-hidden="true" className={"h-5 w-8 rounded-[3px] bg-gradient-to-br " + theme.bg} />
-                        {t(theme.name as MessageKey)}
-                        {selected && <Check aria-hidden="true" className="absolute right-1.5 top-1.5 h-3 w-3" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-              <div className="space-y-1.5">
-                <label htmlFor="book-description" className="text-[12px] font-semibold text-[var(--mac-text)]">{t("故事导语")}</label>
-                <textarea id="book-description" rows={3} maxLength={10000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder={t("简短写下这部作品的灵感、基调或核心悬念…")} className="w-full resize-y rounded-[7px] border border-[var(--mac-control-border)] bg-[var(--mac-control-bg)] px-3 py-2 text-[13px] leading-relaxed text-[var(--mac-text)] shadow-[var(--mac-control-shadow)] outline-none placeholder:text-[var(--mac-text-tertiary)] focus-visible:border-[var(--mac-accent)] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--mac-accent)_30%,transparent)]" />
-              </div>
-            </div>
-            <footer className="flex shrink-0 justify-end gap-2 border-t border-[var(--mac-border-soft)] bg-[color-mix(in_srgb,var(--mac-row-hover)_45%,transparent)] px-5 py-3 sm:px-6">
-              <Button type="button" variant="outline" onClick={() => setShowCreateModal(false)}>{t("取消")}</Button>
-              <Button type="submit" disabled={!title.trim()}>{t("创建并开始写作")}</Button>
-            </footer>
-          </form>
-        </Dialog>
+        <CreateBookDialog onClose={() => setShowCreateModal(false)} onCreated={handleCreated} />
       )}
     </div>
   );

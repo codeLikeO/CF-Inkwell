@@ -23,13 +23,37 @@ export const DEFAULT_READER_PREFS: ReaderPreferences = {
   curlHintShown: true,
 };
 
+// 按空白字符切分字数：逐字符计数，避免每次输入都整章复制一遍字符串。
 export function countChineseWords(text: string): number {
-  const cleaned = text.replace(/\s+/g, "");
-  return cleaned.length;
+  let count = 0;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (code > 0x20) {
+      if (code < 0x7f) { count++; continue; }
+      if (
+        code === 0xa0 || code === 0x1680 || code === 0xfeff || code === 0x3000 ||
+        code === 0x2028 || code === 0x2029 || code === 0x202f || code === 0x205f ||
+        (code >= 0x2000 && code <= 0x200a)
+      ) continue;
+      count++;
+    }
+  }
+  return count;
+}
+
+// 章节对象不可变：未改动的章节保持同一引用，字数可以按对象缓存，打字时只重算当前章。
+const chapterWordCache = new WeakMap<Chapter, number>();
+
+export function chapterWordCount(chapter: Chapter): number {
+  const cached = chapterWordCache.get(chapter);
+  if (cached !== undefined) return cached;
+  const count = countChineseWords(chapter.content);
+  chapterWordCache.set(chapter, count);
+  return count;
 }
 
 export function getBookWordCount(book: Book): number {
-  return book.chapters.reduce((sum, ch) => sum + countChineseWords(ch.content), 0);
+  return book.chapters.reduce((sum, ch) => sum + chapterWordCount(ch), 0);
 }
 
 // 云端懒加载模式下，未打开过的书只有服务器统计的数字，没有章节正文。
@@ -60,31 +84,72 @@ export function formatTimeStamp(): string {
   return `${formatToday()} ${hh}:${mm}`;
 }
 
-export function loadBooks(): Book[] {
-  if (cloudMode) return cloudBooks();
+// 本地模式在内存里持有一份书库，输入时只更新内存，防抖后再整体写入 localStorage；
+// 离开页面或切到后台时立即落盘，保证刷新不丢稿。
+let localBooks: Book[] | null = null;
+let persistTimer: ReturnType<typeof setTimeout> | undefined;
+let persistDirty = false;
+const PERSIST_DELAY = 300;
+
+function readLocalBooks(): Book[] {
+  if (localBooks) return localBooks;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return demoBooks;
+    if (!raw) return (localBooks = demoBooks);
     const parsed = JSON.parse(raw) as Book[];
-    if (!Array.isArray(parsed) || parsed.length === 0) return demoBooks;
-    return parsed;
+    if (!Array.isArray(parsed) || parsed.length === 0) return (localBooks = demoBooks);
+    localBooks = parsed;
   } catch {
-    return demoBooks;
+    localBooks = demoBooks;
   }
+  return localBooks;
 }
 
-export function saveBooks(books: Book[]): void {
-  if (cloudMode) { saveCloudLibrary(books); return; }
+export function flushLocalBooks(): void {
+  if (persistTimer !== undefined) {
+    clearTimeout(persistTimer);
+    persistTimer = undefined;
+  }
+  if (!persistDirty || !localBooks) return;
+  persistDirty = false;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(localBooks));
   } catch {
     // 忽略超出配额等异常
   }
 }
 
+function schedulePersist(): void {
+  persistDirty = true;
+  if (persistTimer !== undefined) clearTimeout(persistTimer);
+  persistTimer = setTimeout(flushLocalBooks, PERSIST_DELAY);
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", flushLocalBooks);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushLocalBooks();
+  });
+  // 其他标签页改了书库时丢弃缓存，下次读取重新加载。
+  window.addEventListener("storage", (event) => {
+    if (event.key === STORAGE_KEY) localBooks = null;
+  });
+}
+
+export function loadBooks(): Book[] {
+  if (cloudMode) return cloudBooks();
+  return readLocalBooks();
+}
+
+export function saveBooks(books: Book[]): void {
+  if (cloudMode) { saveCloudLibrary(books); return; }
+  localBooks = books;
+  schedulePersist();
+}
+
 export function getBookById(id: number): Book | undefined {
   const books = loadBooks();
-  return books.find((b) => b.id === id) || books[0];
+  return books.find((b) => b.id === id);
 }
 
 export function createNewBook(input: {
@@ -100,7 +165,7 @@ export function createNewBook(input: {
     id: 1,
     title: t("第一章：序幕"),
     status: "draft",
-    updatedAt: t("刚刚"),
+    updatedAt: formatTimeStamp(),
     content: t("提笔写下第一行字，故事便有了呼吸。\n\n在这里开始你的章节正文……"),
     revisions: [],
   };
@@ -136,10 +201,10 @@ export function updateChapterContent(
       return {
         ...ch,
         ...patch,
-        updatedAt: t("刚刚保存"),
+        updatedAt: formatTimeStamp(),
       };
     });
-    const totalWords = chapters.reduce((s, c) => s + countChineseWords(c.content), 0);
+    const totalWords = chapters.reduce((s, c) => s + chapterWordCount(c), 0);
     const target = book.targetWords || 25000;
     const pct = Math.min(100, Math.max(1, Math.round((totalWords / target) * 100)));
     updatedBook = {
@@ -165,7 +230,7 @@ export function addChapterToBook(bookId: number, title?: string): { book: Book; 
       id: nextChapterId,
       title: title?.trim() || t("new.chapter", { number: nextChapterId }),
       status: "draft" as ChapterStatus,
-      updatedAt: t("刚刚"),
+      updatedAt: formatTimeStamp(),
       content: "",
       revisions: [],
     };

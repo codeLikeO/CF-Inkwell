@@ -205,13 +205,14 @@ npm run cf:dev
 开发检查：
 
 ```bash
+npm run lint
 npm run build
 npm run test:e2e
 npm run test:cloud
 npx wrangler deploy --dry-run
 ```
 
-浏览器测试默认使用系统 Chrome，也可设置 `CHROME_PATH` 或安装 Playwright Chromium。云端测试使用临时本地 D1 和测试凭据，不访问线上数据库。线上可用无痕窗口核对未登录 `/api/books` 返回 401、登录后跨浏览器保存可读、退出后恢复 401。
+`tests/` 为本地书房模式用例，`cloud-tests/` 为云端模式与 Worker API 用例。浏览器测试默认使用系统 Chrome，也可设置 `CHROME_PATH` 或安装 Playwright Chromium。云端测试使用临时本地 D1 和测试凭据（默认 `testuser` / `test-password-1234567890`，可用 `ADMIN_USERNAME`、`ADMIN_PASSWORD` 环境变量覆盖），不访问线上数据库。线上可用无痕窗口核对未登录 `/api/books` 返回 401、登录后跨浏览器保存可读、退出后恢复 401。
 
 </details>
 

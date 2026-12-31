@@ -5,11 +5,14 @@ import { useLibraryAuth } from "@/components/PrivateLibrary";
 import { Button } from "@/components/ui/button";
 import { t, useI18n } from "@/lib/i18n";
 import { cloudMode, errorText } from "@/lib/cloud";
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Link, useLocation } from "react-router-dom";
 import { Bookshelf } from "./pages/Bookshelf";
-import { Editor } from "./pages/Editor";
-import { Reader } from "./pages/Reader";
 import { Feather, LockKeyhole, LogOut } from "lucide-react";
+
+// 编辑器与阅读器只在进入对应页面时加载（含 page-flip 翻页引擎与分页排版代码）。
+const Editor = lazy(() => import("./pages/Editor").then((module) => ({ default: module.Editor })));
+const Reader = lazy(() => import("./pages/Reader").then((module) => ({ default: module.Reader })));
 
 const Navigation = ({ alwaysVisible = false }: { alwaysVisible?: boolean }) => {
   useI18n();
@@ -107,6 +110,7 @@ const LoginGate = () => {
 };
 
 const App = () => {
+  useI18n();
   const { isDark } = useTheme();
   const auth = useLibraryAuth();
   const locked = auth.cloudMode && !auth.ready;
@@ -122,11 +126,17 @@ const App = () => {
         ) : (
           <>
             <Navigation />
-            <Routes>
-              <Route path="/" element={<Bookshelf />} />
-              <Route path="/editor/:id" element={<Editor dark={isDark} />} />
-              <Route path="/read/:id" element={<Reader />} />
-            </Routes>
+            <Suspense fallback={
+              <div role="status" className="flex min-h-[calc(100dvh-64px)] items-center justify-center text-sm text-muted-foreground">
+                {t("正在加载稿件…")}
+              </div>
+            }>
+              <Routes>
+                <Route path="/" element={<Bookshelf />} />
+                <Route path="/editor/:id" element={<Editor dark={isDark} />} />
+                <Route path="/read/:id" element={<Reader />} />
+              </Routes>
+            </Suspense>
           </>
         )}
       </BrowserRouter>

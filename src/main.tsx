@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
-import '@fontsource-variable/roboto-flex';
+import './fonts.css';
 
 import App from './App';
 import { PrivateLibrary } from './components/PrivateLibrary';

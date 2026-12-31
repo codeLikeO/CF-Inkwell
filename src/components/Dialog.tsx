@@ -15,6 +15,7 @@ export function Dialog({ children, labelledBy, describedBy, onClose, className }
   useLayoutEffect(() => {
     const dialog = ref.current!;
     const app = document.getElementById('root');
+    const focusTarget = previousFocus.current;
     const wasInert = app?.inert ?? false;
     const ariaHidden = app?.getAttribute('aria-hidden');
     const overflow = document.body.style.overflow;
@@ -30,7 +31,7 @@ export function Dialog({ children, labelledBy, describedBy, onClose, className }
         else app.setAttribute('aria-hidden', ariaHidden);
       }
       document.body.style.overflow = overflow;
-      if (previousFocus.current?.isConnected) previousFocus.current.focus();
+      if (focusTarget?.isConnected) focusTarget.focus();
     };
   }, []);
   return createPortal(<dialog ref={ref} aria-modal="true" aria-labelledby={labelledBy} aria-describedby={describedBy}

@@ -35,7 +35,12 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let inFlight: Promise<void> | undefined;
 let snapshot = { state: 'saved' as 'saved' | 'saving' | 'error', error: null as Error | null };
 const listeners = new Set<() => void>();
-const emit = (state: typeof snapshot.state, error: Error | null = null) => { snapshot = { state, error }; listeners.forEach(fn => fn()); };
+// 状态没有变化时不通知订阅者，避免每次按键都触发一次全局重渲染。
+const emit = (state: typeof snapshot.state, error: Error | null = null) => {
+  if (snapshot.state === state && snapshot.error === error) return;
+  snapshot = { state, error };
+  listeners.forEach(fn => fn());
+};
 export const subscribeCloud = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
 export const cloudSnapshot = () => snapshot;
 export const cloudBooks = () => books;
